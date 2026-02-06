@@ -1,0 +1,409 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		8E1234561234567890000001 /* AppDelegate.m in Sources */ = {isa = PBXBuildFile; fileRef = 8E1234561234567890000002 /* AppDelegate.m */; };
+		8E1234561234567890000003 /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 8E1234561234567890000004 /* main.m */; };
+		8E1234561234567890000005 /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8E1234561234567890000006 /* Cocoa.framework */; };
+		8E123456123456789000001A /* IPAModel.m in Sources */ = {isa = PBXBuildFile; fileRef = 8E123456123456789000001B /* IPAModel.m */; };
+		8E1234561234567890000026 /* IPAService.m in Sources */ = {isa = PBXBuildFile; fileRef = 8E1234561234567890000027 /* IPAService.m */; };
+		8E1234561234567890000029 /* DropAreaView.m in Sources */ = {isa = PBXBuildFile; fileRef = 8E123456123456789000002C /* DropAreaView.m */; };
+		8E123456123456789000002D /* ActionPanelView.m in Sources */ = {isa = PBXBuildFile; fileRef = 8E123456123456789000002E /* ActionPanelView.m */; };
+		8E1234561234567890000030 /* MainWindowController.m in Sources */ = {isa = PBXBuildFile; fileRef = 8E1234561234567890000031 /* MainWindowController.m */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		8E1234561234567890000007 /* IPAspeed.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = IPAspeed.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		8E1234561234567890000002 /* AppDelegate.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = AppDelegate.m; sourceTree = "<group>"; };
+		8E1234561234567890000008 /* AppDelegate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = AppDelegate.h; sourceTree = "<group>"; };
+		8E1234561234567890000004 /* main.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = main.m; sourceTree = "<group>"; };
+		8E1234561234567890000009 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		8E1234561234567890000006 /* Cocoa.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Cocoa.framework; path = System/Library/Frameworks/Cocoa.framework; sourceTree = SDKROOT; };
+		8E123456123456789000001B /* IPAModel.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = IPAModel.m; sourceTree = "<group>"; };
+		8E123456123456789000001C /* IPAModel.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = IPAModel.h; sourceTree = "<group>"; };
+		8E1234561234567890000027 /* IPAService.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = IPAService.m; sourceTree = "<group>"; };
+		8E1234561234567890000028 /* IPAService.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = IPAService.h; sourceTree = "<group>"; };
+		8E123456123456789000002C /* DropAreaView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = DropAreaView.m; sourceTree = "<group>"; };
+		8E123456123456789000002A /* DropAreaView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = DropAreaView.h; sourceTree = "<group>"; };
+		8E123456123456789000002E /* ActionPanelView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ActionPanelView.m; sourceTree = "<group>"; };
+		8E123456123456789000002F /* ActionPanelView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ActionPanelView.h; sourceTree = "<group>"; };
+		8E1234561234567890000031 /* MainWindowController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MainWindowController.m; sourceTree = "<group>"; };
+		8E1234561234567890000032 /* MainWindowController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MainWindowController.h; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		8E1234561234567890000010 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8E1234561234567890000005 /* Cocoa.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		8E1234561234567890000011 /* IPAspeed */ = {
+			isa = PBXGroup;
+			children = (
+				8E1234561234567890000012 /* IPAspeed */,
+				8E1234561234567890000013 /* Frameworks */,
+				8E1234561234567890000014 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		8E1234561234567890000012 /* IPAspeed */ = {
+			isa = PBXGroup;
+			children = (
+				8E123456123456789000001D /* Models */,
+				8E1234561234567890000025 /* Services */,
+				8E123456123456789000002B /* Views */,
+				8E1234561234567890000032 /* MainWindowController.h */,
+				8E1234561234567890000031 /* MainWindowController.m */,
+				8E1234561234567890000008 /* AppDelegate.h */,
+				8E1234561234567890000002 /* AppDelegate.m */,
+				8E1234561234567890000004 /* main.m */,
+				8E1234561234567890000009 /* Info.plist */,
+			);
+			path = IPAspeed;
+			sourceTree = "<group>";
+		};
+		8E123456123456789000001D /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				8E123456123456789000001C /* IPAModel.h */,
+				8E123456123456789000001B /* IPAModel.m */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		8E1234561234567890000025 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				8E1234561234567890000028 /* IPAService.h */,
+				8E1234561234567890000027 /* IPAService.m */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		8E123456123456789000002B /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				8E123456123456789000002A /* DropAreaView.h */,
+				8E123456123456789000002C /* DropAreaView.m */,
+				8E123456123456789000002F /* ActionPanelView.h */,
+				8E123456123456789000002E /* ActionPanelView.m */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		8E1234561234567890000013 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				8E1234561234567890000006 /* Cocoa.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		8E1234561234567890000014 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				8E1234561234567890000007 /* IPAspeed.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		8E1234561234567890000015 /* IPAspeed */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8E1234561234567890000016 /* Build configuration list for PBXNativeTarget "IPAspeed" */;
+			buildPhases = (
+				8E1234561234567890000017 /* Sources */,
+				8E1234561234567890000010 /* Frameworks */,
+				8E1234561234567890000018 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = IPAspeed;
+			productName = IPAspeed;
+			productReference = 8E1234561234567890000007 /* IPAspeed.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		8E1234561234567890000019 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 1500;
+				TargetAttributes = {
+					8E1234561234567890000015 = {
+						CreatedOnToolsVersion = 15.0;
+					};
+				};
+			};
+			buildConfigurationList = 8E1234561234567890000020 /* Build configuration list for PBXProject "IPAspeed" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 8E1234561234567890000011 /* IPAspeed */;
+			productRefGroup = 8E1234561234567890000014 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				8E1234561234567890000015 /* IPAspeed */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		8E1234561234567890000018 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		8E1234561234567890000017 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8E1234561234567890000001 /* AppDelegate.m in Sources */,
+				8E1234561234567890000003 /* main.m in Sources */,
+				8E123456123456789000001A /* IPAModel.m in Sources */,
+				8E1234561234567890000026 /* IPAService.m in Sources */,
+				8E1234561234567890000029 /* DropAreaView.m in Sources */,
+				8E123456123456789000002D /* ActionPanelView.m in Sources */,
+				8E1234561234567890000030 /* MainWindowController.m in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		8E1234561234567890000021 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		8E1234561234567890000022 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		8E1234561234567890000023 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = IPAspeed/IPAspeed.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_ASSET_PATHS = "";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_PREVIEWS = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = IPAspeed/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = IPAspeed;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				HEADER_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/IPAspeed",
+				);
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ipaspeed.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		8E1234561234567890000024 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = IPAspeed/IPAspeed.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_ASSET_PATHS = "";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_PREVIEWS = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = IPAspeed/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = IPAspeed;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				HEADER_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/IPAspeed",
+				);
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ipaspeed.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		8E1234561234567890000016 /* Build configuration list for PBXNativeTarget "IPAspeed" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8E1234561234567890000023 /* Debug */,
+				8E1234561234567890000024 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		8E1234561234567890000020 /* Build configuration list for PBXProject "IPAspeed" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8E1234561234567890000021 /* Debug */,
+				8E1234561234567890000022 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 8E1234561234567890000019 /* Project object */;
+}

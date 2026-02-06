@@ -1,0 +1,330 @@
+// IPAService.m
+#import "IPAService.h"
+
+NSString *const IPAErrorDomain = @"com.ipaspeed.error";
+
+@implementation IPAService
+
+#pragma mark - Extract
+
+- (NSURL *)extractIPA:(NSURL *)ipaURL toURL:(NSURL *)destURL error:(NSError **)error {
+    if (!ipaURL) {
+        if (error) {
+            *error = [NSError errorWithDomain:IPAErrorDomain
+                                         code:IPAErrorInvalidFormat
+                                     userInfo:@{NSLocalizedDescriptionKey: @"IPA 文件路径不能为空"}];
+        }
+        return nil;
+    }
+
+    NSFileManager *fm = [NSFileManager defaultManager];
+
+    if (![fm fileExistsAtPath:ipaURL.path]) {
+        if (error) {
+            *error = [NSError errorWithDomain:IPAErrorDomain
+                                         code:IPAErrorInvalidFormat
+                                     userInfo:@{NSLocalizedDescriptionKey: @"IPA 文件不存在"}];
+        }
+        return nil;
+    }
+
+    if (![[ipaURL.pathExtension lowercaseString] isEqualToString:@"ipa"]) {
+        if (error) {
+            *error = [NSError errorWithDomain:IPAErrorDomain
+                                         code:IPAErrorInvalidFormat
+                                     userInfo:@{NSLocalizedDescriptionKey: @"文件必须是以 .ipa 为扩展名的 IPA 文件"}];
+        }
+        return nil;
+    }
+
+    if (!destURL) {
+        if (error) {
+            *error = [NSError errorWithDomain:IPAErrorDomain
+                                         code:IPAErrorInvalidFormat
+                                     userInfo:@{NSLocalizedDescriptionKey: @"目标目录路径不能为空"}];
+        }
+        return nil;
+    }
+
+    BOOL isDir = NO;
+    if (![fm fileExistsAtPath:destURL.path isDirectory:&isDir]) {
+        if (![fm createDirectoryAtURL:destURL withIntermediateDirectories:YES attributes:nil error:error]) {
+            return nil;
+        }
+    }
+
+    NSTask *task = [[NSTask alloc] init];
+    [task setLaunchPath:@"/usr/bin/unzip"];
+    [task setArguments:@[@"-q", ipaURL.path, @"-d", destURL.path]];
+
+    NSPipe *pipe = [NSPipe pipe];
+    [task setStandardOutput:pipe];
+    [task setStandardError:pipe];
+
+    [task launch];
+    [task waitUntilExit];
+
+    if ([task terminationStatus] != 0) {
+        if (error) {
+            *error = [NSError errorWithDomain:IPAErrorDomain
+                                         code:IPAErrorExtractFailed
+                                     userInfo:@{NSLocalizedDescriptionKey: @"解压失败"}];
+        }
+        return nil;
+    }
+
+    NSURL *payloadURL = [destURL URLByAppendingPathComponent:@"Payload"];
+
+    if (![fm fileExistsAtPath:payloadURL.path]) {
+        if (error) {
+            *error = [NSError errorWithDomain:IPAErrorDomain
+                                         code:IPAErrorNotFoundApp
+                                     userInfo:@{NSLocalizedDescriptionKey: @"IPA 文件格式错误：找不到 Payload 目录"}];
+        }
+        return nil;
+    }
+
+    NSArray *contents = [fm contentsOfDirectoryAtURL:payloadURL
+                          includingPropertiesForKeys:nil
+                                             options:0
+                                               error:error];
+    if (error && *error) return nil;
+
+    for (NSURL *url in contents) {
+        if ([url.pathExtension isEqualToString:@"app"]) {
+            return url;
+        }
+    }
+
+    if (error) {
+        *error = [NSError errorWithDomain:IPAErrorDomain
+                                      code:IPAErrorNotFoundApp
+                                  userInfo:@{NSLocalizedDescriptionKey: @"找不到 .app 目录"}];
+    }
+    return nil;
+}
+
+#pragma mark - Repack
+
+- (BOOL)repackAsAppIPA:(NSURL *)appURL toDirectory:(NSURL *)destDir error:(NSError **)error {
+    if (!appURL) {
+        if (error) {
+            *error = [NSError errorWithDomain:IPAErrorDomain
+                                          code:IPAErrorInvalidFormat
+                                      userInfo:@{NSLocalizedDescriptionKey: @"app 路径不能为空"}];
+        }
+        return NO;
+    }
+
+    if (!destDir) {
+        if (error) {
+            *error = [NSError errorWithDomain:IPAErrorDomain
+                                          code:IPAErrorInvalidFormat
+                                      userInfo:@{NSLocalizedDescriptionKey: @"目标目录不能为空"}];
+        }
+        return NO;
+    }
+
+    NSFileManager *fm = [NSFileManager defaultManager];
+    BOOL isDir = NO;
+    if (![fm fileExistsAtPath:destDir.path isDirectory:&isDir]) {
+        if (![fm createDirectoryAtURL:destDir withIntermediateDirectories:YES attributes:nil error:error]) {
+            return NO;
+        }
+    }
+
+    NSURL *payloadURL = [appURL URLByDeletingLastPathComponent];
+    NSURL *tempDir = [payloadURL URLByDeletingLastPathComponent];
+
+    // 固定命名为 app.ipa
+    NSURL *destURL = [destDir URLByAppendingPathComponent:@"app.ipa"];
+
+    NSTask *task = [[NSTask alloc] init];
+    [task setLaunchPath:@"/usr/bin/zip"];
+    [task setArguments:@[@"-q", @"-r", destURL.path, @"Payload"]];
+    [task setCurrentDirectoryPath:tempDir.path];
+
+    [task launch];
+    [task waitUntilExit];
+
+    if ([task terminationStatus] != 0) {
+        if (error) {
+            *error = [NSError errorWithDomain:IPAErrorDomain
+                                          code:IPAErrorRepackFailed
+                                      userInfo:@{NSLocalizedDescriptionKey: @"打包失败"}];
+        }
+        return NO;
+    }
+
+    return YES;
+}
+
+#pragma mark - Parse Info
+
+- (NSDictionary *)parseIPAInfo:(NSURL *)appURL error:(NSError **)error {
+    if (!appURL) {
+        if (error) {
+            *error = [NSError errorWithDomain:IPAErrorDomain
+                                          code:IPAErrorInvalidFormat
+                                      userInfo:@{NSLocalizedDescriptionKey: @"app 路径不能为空"}];
+        }
+        return nil;
+    }
+
+    NSURL *plistURL = [appURL URLByAppendingPathComponent:@"Info.plist"];
+
+    if (![[NSFileManager defaultManager] fileExistsAtPath:plistURL.path]) {
+        if (error) {
+            *error = [NSError errorWithDomain:IPAErrorDomain
+                                          code:IPAErrorPlistParseFailed
+                                      userInfo:@{NSLocalizedDescriptionKey: @"Info.plist 不存在"}];
+        }
+        return nil;
+    }
+
+    NSDictionary *plist = [NSDictionary dictionaryWithContentsOfURL:plistURL];
+    if (!plist) {
+        if (error) {
+            *error = [NSError errorWithDomain:IPAErrorDomain
+                                          code:IPAErrorPlistParseFailed
+                                      userInfo:@{NSLocalizedDescriptionKey: @"Info.plist 解析失败"}];
+        }
+        return nil;
+    }
+
+    NSMutableDictionary *info = [NSMutableDictionary dictionary];
+    info[@"bundleID"] = plist[@"CFBundleIdentifier"] ?: @"";
+    info[@"appName"] = plist[@"CFBundleDisplayName"] ?: plist[@"CFBundleName"] ?: @"";
+    info[@"shortVersion"] = plist[@"CFBundleShortVersionString"] ?: @"";
+    info[@"buildVersion"] = plist[@"CFBundleVersion"] ?: @"";
+    info[@"minOSVersion"] = plist[@"MinimumOSVersion"] ?: @"";
+
+    // 尝试提取图标
+    NSArray *iconFiles = plist[@"CFBundleIcons"][@"CFBundlePrimaryIcon"][@"CFBundleIconFiles"];
+    if (!iconFiles || iconFiles.count == 0) {
+        iconFiles = plist[@"CFBundleIconFiles"];
+    }
+    if (iconFiles && iconFiles.count > 0) {
+        info[@"iconFiles"] = iconFiles;
+    }
+
+    return info;
+}
+
+- (NSString *)getBundleIDFromApp:(NSURL *)appURL error:(NSError **)error {
+    NSDictionary *info = [self parseIPAInfo:appURL error:error];
+    return info[@"bundleID"];
+}
+
+#pragma mark - Remove Embedded (Recursive)
+
+- (NSArray<NSString *> *)removeAllEmbeddedProvisions:(NSURL *)appURL error:(NSError **)error {
+    if (!appURL) {
+        if (error) {
+            *error = [NSError errorWithDomain:IPAErrorDomain
+                                          code:IPAErrorInvalidFormat
+                                      userInfo:@{NSLocalizedDescriptionKey: @"app 路径不能为空"}];
+        }
+        return @[];
+    }
+
+    NSFileManager *fm = [NSFileManager defaultManager];
+    NSMutableArray<NSString *> *deletedFiles = [NSMutableArray array];
+
+    // 递归枚举器
+    NSDirectoryEnumerator *enumerator = [fm enumeratorAtURL:appURL
+                                 includingPropertiesForKeys:nil
+                                                    options:NSDirectoryEnumerationSkipsHiddenFiles
+                                               errorHandler:^BOOL(NSURL *url, NSError *enumError) {
+                                                   return YES;
+                                               }];
+
+    for (NSURL *fileURL in enumerator) {
+        if ([fileURL.lastPathComponent isEqualToString:@"embedded.mobileprovision"]) {
+            NSError *deleteError = nil;
+            if ([fm removeItemAtURL:fileURL error:&deleteError]) {
+                [deletedFiles addObject:fileURL.path];
+            } else if (error && !*error) {
+                *error = deleteError;
+            }
+        }
+    }
+
+    return deletedFiles;
+}
+
+- (BOOL)removeEmbeddedProvision:(NSURL *)appURL error:(NSError **)error {
+    NSFileManager *fm = [NSFileManager defaultManager];
+    NSURL *embeddedURL = [appURL URLByAppendingPathComponent:@"embedded.mobileprovision"];
+
+    if ([fm fileExistsAtPath:embeddedURL.path]) {
+        return [fm removeItemAtURL:embeddedURL error:error];
+    }
+
+    return YES;
+}
+
+#pragma mark - Export
+
+- (BOOL)exportInfoPlist:(NSURL *)appURL toURL:(NSURL *)destURL error:(NSError **)error {
+    NSFileManager *fm = [NSFileManager defaultManager];
+
+    if (!appURL) {
+        if (error) {
+            *error = [NSError errorWithDomain:IPAErrorDomain
+                                          code:IPAErrorInvalidFormat
+                                      userInfo:@{NSLocalizedDescriptionKey: @"app 路径不能为空"}];
+        }
+        return NO;
+    }
+
+    NSURL *plistURL = [appURL URLByAppendingPathComponent:@"Info.plist"];
+
+    if (![fm fileExistsAtPath:plistURL.path]) {
+        if (error) {
+            *error = [NSError errorWithDomain:IPAErrorDomain
+                                          code:IPAErrorNotFoundApp
+                                      userInfo:@{NSLocalizedDescriptionKey: @"Info.plist 不存在"}];
+        }
+        return NO;
+    }
+
+    if (!destURL) {
+        if (error) {
+            *error = [NSError errorWithDomain:IPAErrorDomain
+                                          code:IPAErrorInvalidFormat
+                                      userInfo:@{NSLocalizedDescriptionKey: @"目标路径不能为空"}];
+        }
+        return NO;
+    }
+
+    return [fm copyItemAtURL:plistURL toURL:destURL error:error];
+}
+
+#pragma mark - Open Directory
+
+- (void)openDirectory:(NSURL *)dirURL withAppBundleID:(nullable NSString *)bundleID {
+    if (!dirURL) return;
+
+    if (bundleID) {
+        // 用指定应用打开
+        NSWorkspaceOpenConfiguration *config = [NSWorkspaceOpenConfiguration configuration];
+        [[NSWorkspace sharedWorkspace] openURL:dirURL
+                               configuration:config
+                             completionHandler:nil];
+    } else {
+        // 用访达打开
+        [[NSWorkspace sharedWorkspace] openURL:dirURL];
+    }
+}
+
+- (void)openWithVSCode:(NSString *)path {
+    if (!path) return;
+
+    NSTask *task = [[NSTask alloc] init];
+    [task setLaunchPath:@"/usr/bin/open"];
+    [task setArguments:@[@"-b", @"com.microsoft.VSCode", path]];
+    [task launch];
+}
+
+@end
