@@ -474,6 +474,7 @@
     NSOpenPanel *panel = [NSOpenPanel openPanel];
     panel.canChooseFiles = NO;
     panel.canChooseDirectories = YES;
+    panel.canCreateDirectories = YES;
     panel.allowsMultipleSelection = NO;
     panel.prompt = @"选择";
     panel.message = @"选择 IPA 文件的解压输出路径";

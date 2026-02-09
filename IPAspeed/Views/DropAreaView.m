@@ -1,8 +1,11 @@
 // DropAreaView.m
 #import "DropAreaView.h"
+#import <Masonry/Masonry.h>
 
 @interface DropAreaView ()
 @property (nonatomic, assign) BOOL isDragging;
+@property (nonatomic, strong) NSTextField *mainTextLabel;
+@property (nonatomic, strong) NSTextField *subTextLabel;
 @end
 
 @implementation DropAreaView
@@ -13,12 +16,94 @@
         [self registerForDraggedTypes:@[NSFilenamesPboardType]];
         self.wantsLayer = YES;
         self.layer.cornerRadius = 12;
+        [self setupSubviews];
     }
     return self;
 }
 
+- (void)setupSubviews {
+    // 主文字标签
+    self.mainTextLabel = [[NSTextField alloc] initWithFrame:NSZeroRect];
+    self.mainTextLabel.editable = NO;
+    self.mainTextLabel.bezeled = NO;
+    self.mainTextLabel.drawsBackground = NO;
+    self.mainTextLabel.alignment = NSTextAlignmentCenter;
+    self.mainTextLabel.font = [NSFont boldSystemFontOfSize:18];
+    self.mainTextLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    [self addSubview:self.mainTextLabel];
+
+    // 副文字标签
+    self.subTextLabel = [[NSTextField alloc] initWithFrame:NSZeroRect];
+    self.subTextLabel.editable = NO;
+    self.subTextLabel.bezeled = NO;
+    self.subTextLabel.drawsBackground = NO;
+    self.subTextLabel.alignment = NSTextAlignmentCenter;
+    self.subTextLabel.font = [NSFont systemFontOfSize:12];
+    self.subTextLabel.textColor = [NSColor secondaryLabelColor];
+    self.subTextLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    [self addSubview:self.subTextLabel];
+
+    // 选择文件按钮
+    self.selectFileButton = [NSButton buttonWithTitle:@"选择 IPA 文件" target:self action:@selector(selectFile:)];
+    self.selectFileButton.bezelStyle = NSBezelStyleRounded;
+    self.selectFileButton.translatesAutoresizingMaskIntoConstraints = NO;
+    [self addSubview:self.selectFileButton];
+
+    // 设置约束
+    [self.mainTextLabel mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.centerX.equalTo(self);
+        make.centerY.equalTo(self).offset(-20);
+    }];
+
+    [self.subTextLabel mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.centerX.equalTo(self);
+        make.top.equalTo(self.mainTextLabel.mas_bottom).offset(8);
+    }];
+
+    [self.selectFileButton mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.centerX.equalTo(self);
+        make.top.equalTo(self.subTextLabel.mas_bottom).offset(20);
+        make.width.mas_equalTo(140);
+    }];
+
+    // 初始化文字
+    [self updateText];
+}
+
+- (void)updateText {
+    if (self.currentFileURL) {
+        self.mainTextLabel.stringValue = self.currentFileURL.lastPathComponent;
+        self.subTextLabel.stringValue = @"已加载，请选择输出路径后解压";
+        self.mainTextLabel.textColor = [NSColor labelColor];
+        self.selectFileButton.hidden = YES;
+    } else {
+        self.mainTextLabel.stringValue = @"拖拽 IPA 文件到这里";
+        self.subTextLabel.stringValue = @"支持 .ipa 格式的 iOS 应用包";
+        self.mainTextLabel.textColor = [NSColor labelColor];
+        self.selectFileButton.hidden = NO;
+    }
+}
+
+- (void)selectFile:(id)sender {
+    NSOpenPanel *panel = [NSOpenPanel openPanel];
+    panel.canChooseFiles = YES;
+    panel.canChooseDirectories = NO;
+    panel.allowsMultipleSelection = NO;
+    panel.prompt = @"选择";
+    panel.message = @"选择 IPA 文件";
+    panel.allowedFileTypes = @[@"ipa"];
+
+    if ([panel runModal] == NSModalResponseOK) {
+        NSURL *fileURL = panel.URL;
+        if (fileURL) {
+            [self.delegate dropAreaView:self didReceiveFile:fileURL];
+        }
+    }
+}
+
 - (void)resetView {
     self.currentFileURL = nil;
+    [self updateText];
     [self setNeedsDisplay:YES];
 }
 
@@ -101,48 +186,6 @@
     [borderPath setLineDash:dashPattern count:2 phase:0];
     [borderPath setLineWidth:borderWidth];
     [borderPath stroke];
-
-    // 绘制主文字 - 根据是否已加载文件显示不同内容
-    NSString *mainText;
-    NSString *subText;
-
-    if (self.currentFileURL) {
-        // 已加载文件 - 显示文件名
-        mainText = self.currentFileURL.lastPathComponent;
-        subText = @"已加载，请选择输出路径后解压";
-    } else {
-        // 未加载文件 - 显示默认提示
-        mainText = @"拖拽 IPA 文件到这里";
-        subText = @"支持 .ipa 格式的 iOS 应用包";
-    }
-
-    NSDictionary *mainAttrs = @{
-        NSFontAttributeName: [NSFont boldSystemFontOfSize:18],
-        NSForegroundColorAttributeName: self.isDragging ? [NSColor systemBlueColor] : [NSColor labelColor]
-    };
-    NSSize mainSize = [mainText sizeWithAttributes:mainAttrs];
-    // 主文字位置：整体垂直居中，稍微偏上一点
-       CGFloat totalTextHeight = mainSize.height + 8 + [subText sizeWithAttributes:@{
-           NSFontAttributeName: [NSFont systemFontOfSize:12]
-       }].height;
-       
-       NSPoint mainPoint = NSMakePoint(
-           (bounds.size.width - mainSize.width) / 2,           // 水平居中
-           (bounds.size.height - totalTextHeight) / 2 + mainSize.height + 4   // 垂直居中 + 微调
-       );
-    [mainText drawAtPoint:mainPoint withAttributes:mainAttrs];
-
-    // 绘制副文字
-    NSDictionary *subAttrs = @{
-        NSFontAttributeName: [NSFont systemFontOfSize:12],
-        NSForegroundColorAttributeName: [NSColor secondaryLabelColor]
-    };
-    NSSize subSize = [subText sizeWithAttributes:subAttrs];
-    NSPoint subPoint = NSMakePoint(
-        (bounds.size.width - subSize.width) / 2,
-        mainPoint.y - subSize.height - 8
-    );
-    [subText drawAtPoint:subPoint withAttributes:subAttrs];
 }
 
 @end
