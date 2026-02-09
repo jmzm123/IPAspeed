@@ -17,6 +17,11 @@
     return self;
 }
 
+- (void)resetView {
+    self.currentFileURL = nil;
+    [self setNeedsDisplay:YES];
+}
+
 - (NSDragOperation)draggingEntered:(id<NSDraggingInfo>)sender {
     NSPasteboard *pboard = [sender draggingPasteboard];
     NSArray *files = [pboard propertyListForType:NSFilenamesPboardType];
@@ -97,32 +102,34 @@
     [borderPath setLineWidth:borderWidth];
     [borderPath stroke];
 
-    // 图标和文字
-    NSString *iconText = @"📦";
-    NSString *mainText = @"拖拽 IPA 文件到这里";
-    NSString *subText = @"支持 .ipa 格式的 iOS 应用包";
+    // 绘制主文字 - 根据是否已加载文件显示不同内容
+    NSString *mainText;
+    NSString *subText;
 
-    // 绘制图标
-    NSDictionary *iconAttrs = @{
-        NSFontAttributeName: [NSFont systemFontOfSize:48],
-    };
-    NSSize iconSize = [iconText sizeWithAttributes:iconAttrs];
-    NSPoint iconPoint = NSMakePoint(
-        (bounds.size.width - iconSize.width) / 2,
-        (bounds.size.height + iconSize.height) / 2 - 10
-    );
-    [iconText drawAtPoint:iconPoint withAttributes:iconAttrs];
+    if (self.currentFileURL) {
+        // 已加载文件 - 显示文件名
+        mainText = self.currentFileURL.lastPathComponent;
+        subText = @"已加载，请选择输出路径后解压";
+    } else {
+        // 未加载文件 - 显示默认提示
+        mainText = @"拖拽 IPA 文件到这里";
+        subText = @"支持 .ipa 格式的 iOS 应用包";
+    }
 
-    // 绘制主文字
     NSDictionary *mainAttrs = @{
         NSFontAttributeName: [NSFont boldSystemFontOfSize:18],
         NSForegroundColorAttributeName: self.isDragging ? [NSColor systemBlueColor] : [NSColor labelColor]
     };
     NSSize mainSize = [mainText sizeWithAttributes:mainAttrs];
-    NSPoint mainPoint = NSMakePoint(
-        (bounds.size.width - mainSize.width) / 2,
-        iconPoint.y - mainSize.height - 20
-    );
+    // 主文字位置：整体垂直居中，稍微偏上一点
+       CGFloat totalTextHeight = mainSize.height + 8 + [subText sizeWithAttributes:@{
+           NSFontAttributeName: [NSFont systemFontOfSize:12]
+       }].height;
+       
+       NSPoint mainPoint = NSMakePoint(
+           (bounds.size.width - mainSize.width) / 2,           // 水平居中
+           (bounds.size.height - totalTextHeight) / 2 + mainSize.height + 4   // 垂直居中 + 微调
+       );
     [mainText drawAtPoint:mainPoint withAttributes:mainAttrs];
 
     // 绘制副文字

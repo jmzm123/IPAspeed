@@ -12,6 +12,9 @@ NS_ASSUME_NONNULL_BEGIN
 @interface DropAreaView : NSView
 
 @property (nonatomic, weak) id<DropAreaViewDelegate> delegate;
+@property (nonatomic, strong, nullable) NSURL *currentFileURL;
+
+- (void)resetView;
 
 @end
 

@@ -3,6 +3,7 @@
 #import "Views/DropAreaView.h"
 #import "Models/IPAModel.h"
 #import "Services/IPAService.h"
+#import <Masonry/Masonry.h>
 
 @interface MainWindowController () <DropAreaViewDelegate>
 
@@ -17,6 +18,7 @@
 @property (nonatomic, strong) NSTextField *pathTextField;
 @property (nonatomic, strong) NSButton *browseButton;
 @property (nonatomic, strong) NSButton *extractButton;
+@property (nonatomic, strong) NSButton *stopButton;
 @property (nonatomic, strong) NSButton *removeEmbeddedButton;
 @property (nonatomic, strong) NSButton *repackButton;
 @property (nonatomic, strong) NSButton *openInFinderButton;
@@ -24,10 +26,15 @@
 @property (nonatomic, strong) NSProgressIndicator *progressIndicator;
 @property (nonatomic, strong) NSBox *infoBox;
 @property (nonatomic, strong) NSBox *actionBox;
+@property (nonatomic, strong) NSTextField *usageTipLabel;
+@property (nonatomic, strong) NSButton *exportPlistButton;
+@property (nonatomic, strong) NSScrollView *logScrollView;
+@property (nonatomic, strong) NSTextView *logTextView;
 
 @property (nonatomic, strong) IPAModel *currentModel;
 @property (nonatomic, strong) IPAService *ipaService;
 @property (nonatomic, strong) NSURL *selectedOutputPath;
+@property (nonatomic, assign) BOOL isOperationRunning;
 
 @end
 
@@ -54,8 +61,60 @@
     return self;
 }
 
+- (void)windowDidLoad {
+    [super windowDidLoad];
+    
+    // 延迟初始化日志，确保视图已完全设置
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.3 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        [self log:@"IPAspeed 已启动"];
+        [self log:@"拖入 IPA 文件开始操作"];
+    });
+}
+
 - (void)setupUI {
     NSView *contentView = self.contentView;
+
+    // === 顶部提示栏 ===
+    NSView *tipBar = [[NSView alloc] init];
+    tipBar.translatesAutoresizingMaskIntoConstraints = NO;
+    tipBar.wantsLayer = YES;
+    tipBar.layer.backgroundColor = [[NSColor colorWithCalibratedRed:0.95 green:0.97 blue:1.0 alpha:1.0] CGColor];
+    tipBar.layer.cornerRadius = 8;
+    [contentView addSubview:tipBar];
+
+    // 使用方法提示 - 使用系统图标
+    NSImageView *tipIcon = [[NSImageView alloc] initWithFrame:NSZeroRect];
+    tipIcon.image = [NSImage imageWithSystemSymbolName:@"info.circle" accessibilityDescription:nil];
+    tipIcon.contentTintColor = [NSColor systemBlueColor];
+    tipIcon.translatesAutoresizingMaskIntoConstraints = NO;
+    [tipBar addSubview:tipIcon];
+
+    self.usageTipLabel = [[NSTextField alloc] initWithFrame:NSZeroRect];
+    self.usageTipLabel.stringValue = @"拖拽 IPA 文件 → 选择输出路径 → 点击解压";
+    self.usageTipLabel.editable = NO;
+    self.usageTipLabel.bezeled = NO;
+    self.usageTipLabel.drawsBackground = NO;
+    self.usageTipLabel.font = [NSFont systemFontOfSize:13];
+    self.usageTipLabel.textColor = [NSColor secondaryLabelColor];
+    self.usageTipLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    [tipBar addSubview:self.usageTipLabel];
+
+    // 提示栏约束
+    [NSLayoutConstraint activateConstraints:@[
+        [tipBar.topAnchor constraintEqualToAnchor:contentView.topAnchor constant:12],
+        [tipBar.leadingAnchor constraintEqualToAnchor:contentView.leadingAnchor constant:16],
+        [tipBar.trailingAnchor constraintEqualToAnchor:contentView.trailingAnchor constant:-16],
+        [tipBar.heightAnchor constraintEqualToConstant:36],
+
+        [tipIcon.centerYAnchor constraintEqualToAnchor:tipBar.centerYAnchor],
+        [tipIcon.leadingAnchor constraintEqualToAnchor:tipBar.leadingAnchor constant:12],
+        [tipIcon.widthAnchor constraintEqualToConstant:18],
+        [tipIcon.heightAnchor constraintEqualToConstant:18],
+
+        [self.usageTipLabel.centerYAnchor constraintEqualToAnchor:tipBar.centerYAnchor],
+        [self.usageTipLabel.leadingAnchor constraintEqualToAnchor:tipIcon.trailingAnchor constant:8],
+        [self.usageTipLabel.trailingAnchor constraintLessThanOrEqualToAnchor:tipBar.trailingAnchor constant:-12],
+    ]];
 
     // === 拖拽区域 ===
     self.dropAreaView = [[DropAreaView alloc] initWithFrame:NSZeroRect];
@@ -164,6 +223,13 @@
     self.openInVSCodeButton.translatesAutoresizingMaskIntoConstraints = NO;
     [self.actionBox addSubview:self.openInVSCodeButton];
 
+    // 导出 Info.plist 按钮
+    self.exportPlistButton = [NSButton buttonWithTitle:@"导出 Info.plist" target:self action:@selector(exportInfoPlist:)];
+    self.exportPlistButton.bezelStyle = NSBezelStyleRounded;
+    self.exportPlistButton.enabled = NO;
+    self.exportPlistButton.translatesAutoresizingMaskIntoConstraints = NO;
+    [self.actionBox addSubview:self.exportPlistButton];
+
     // 进度指示器
     self.progressIndicator = [[NSProgressIndicator alloc] initWithFrame:NSZeroRect];
     self.progressIndicator.style = NSProgressIndicatorStyleSpinning;
@@ -172,97 +238,207 @@
     self.progressIndicator.hidden = YES;
     [contentView addSubview:self.progressIndicator];
 
+    // 停止按钮
+    self.stopButton = [NSButton buttonWithTitle:@"停止" target:self action:@selector(stopOperation:)];
+    self.stopButton.bezelStyle = NSBezelStyleRounded;
+    self.stopButton.translatesAutoresizingMaskIntoConstraints = NO;
+    self.stopButton.hidden = YES;
+    [contentView addSubview:self.stopButton];
+
+    // === 日志区域 ===
+    self.logScrollView = [[NSScrollView alloc] init];
+    self.logScrollView.hasVerticalScroller = YES;
+    self.logScrollView.hasHorizontalScroller = NO;
+    self.logScrollView.borderType = NSBezelBorder;
+    self.logScrollView.translatesAutoresizingMaskIntoConstraints = NO;
+    self.logScrollView.drawsBackground = YES;
+    self.logScrollView.backgroundColor = [NSColor colorWithCalibratedRed:0.12 green:0.12 blue:0.12 alpha:1.0];
+    [contentView addSubview:self.logScrollView];
+
+    self.logTextView = [[NSTextView alloc] init];
+    self.logTextView.editable = NO;
+    self.logTextView.selectable = YES;
+    self.logTextView.font = [NSFont fontWithName:@"Menlo" size:11];
+    self.logTextView.backgroundColor = [NSColor clearColor];
+    self.logTextView.textColor = [NSColor whiteColor];  // 强制设置文字颜色
+    self.logTextView.textContainerInset = NSMakeSize(8, 8);
+    self.logTextView.maxSize = NSMakeSize(FLT_MAX, FLT_MAX);
+    self.logTextView.verticallyResizable = YES;
+    self.logTextView.textContainer.heightTracksTextView = NO;
+    self.logTextView.textContainer.widthTracksTextView = YES;  // 确保宽度跟踪
+    self.logScrollView.documentView = self.logTextView;
+
+    // 版本信息标签
+    NSTextField *versionLabel = [[NSTextField alloc] initWithFrame:NSZeroRect];
+    versionLabel.stringValue = @"IPAspeed v2.0";
+    versionLabel.editable = NO;
+    versionLabel.bezeled = NO;
+    versionLabel.drawsBackground = NO;
+    versionLabel.font = [NSFont systemFontOfSize:11];
+    versionLabel.textColor = [NSColor tertiaryLabelColor];
+    versionLabel.alignment = NSTextAlignmentCenter;
+    versionLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    [contentView addSubview:versionLabel];
+
     // === 约束 ===
-    [NSLayoutConstraint activateConstraints:@[
-        // 拖拽区域
-        [self.dropAreaView.topAnchor constraintEqualToAnchor:contentView.topAnchor constant:16],
-        [self.dropAreaView.leadingAnchor constraintEqualToAnchor:contentView.leadingAnchor constant:16],
-        [self.dropAreaView.trailingAnchor constraintEqualToAnchor:contentView.trailingAnchor constant:-16],
-        [self.dropAreaView.heightAnchor constraintEqualToConstant:140],
+    // 顶部提示栏
+    [tipBar mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.top.equalTo(contentView).offset(16);
+        make.left.equalTo(contentView).offset(16);
+        make.right.equalTo(contentView).offset(-16);
+        make.height.greaterThanOrEqualTo(@40);
+    }];
 
-        // IPA 信息卡片
-        [self.infoBox.topAnchor constraintEqualToAnchor:self.dropAreaView.bottomAnchor constant:16],
-        [self.infoBox.leadingAnchor constraintEqualToAnchor:contentView.leadingAnchor constant:16],
-        [self.infoBox.trailingAnchor constraintEqualToAnchor:contentView.trailingAnchor constant:-16],
+    // 拖拽区域
+    [self.dropAreaView mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.top.equalTo(tipBar.mas_bottom).offset(12);
+        make.left.equalTo(contentView).offset(16);
+        make.right.equalTo(contentView).offset(-16);
+        make.height.equalTo(@140);
+    }];
 
-        // 图标
-        [self.iconImageView.topAnchor constraintEqualToAnchor:self.infoBox.topAnchor constant:32],
-        [self.iconImageView.leadingAnchor constraintEqualToAnchor:self.infoBox.leadingAnchor constant:16],
-        [self.iconImageView.widthAnchor constraintEqualToConstant:64],
-        [self.iconImageView.heightAnchor constraintEqualToConstant:64],
-        [self.iconImageView.bottomAnchor constraintLessThanOrEqualToAnchor:self.infoBox.bottomAnchor constant:-16],
+    // IPA 信息卡片
+    [self.infoBox mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.top.equalTo(self.dropAreaView.mas_bottom).offset(16);
+        make.left.equalTo(contentView).offset(16);
+        make.right.equalTo(contentView).offset(-16);
+    }];
 
-        // 信息标签（右侧列）
-        [self.appNameLabel.topAnchor constraintEqualToAnchor:self.iconImageView.topAnchor],
-        [self.appNameLabel.leadingAnchor constraintEqualToAnchor:self.iconImageView.trailingAnchor constant:16],
-        [self.appNameLabel.trailingAnchor constraintLessThanOrEqualToAnchor:self.infoBox.trailingAnchor constant:-16],
+    // 图标
+    [self.iconImageView mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.top.equalTo(self.infoBox).offset(32);
+        make.left.equalTo(self.infoBox).offset(16);
+        make.size.mas_equalTo(CGSizeMake(64, 64));
+        make.bottom.lessThanOrEqualTo(self.infoBox).offset(-16);
+    }];
 
-        [self.bundleLabel.topAnchor constraintEqualToAnchor:self.appNameLabel.bottomAnchor constant:8],
-        [self.bundleLabel.leadingAnchor constraintEqualToAnchor:self.appNameLabel.leadingAnchor],
-        [self.bundleLabel.trailingAnchor constraintLessThanOrEqualToAnchor:self.infoBox.trailingAnchor constant:-16],
+    // 信息标签
+    [self.appNameLabel mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.top.equalTo(self.iconImageView);
+        make.left.equalTo(self.iconImageView.mas_right).offset(16);
+        make.right.lessThanOrEqualTo(self.infoBox).offset(-16);
+    }];
 
-        [self.versionLabel.topAnchor constraintEqualToAnchor:self.bundleLabel.bottomAnchor constant:8],
-        [self.versionLabel.leadingAnchor constraintEqualToAnchor:self.appNameLabel.leadingAnchor],
-        [self.versionLabel.trailingAnchor constraintLessThanOrEqualToAnchor:self.infoBox.trailingAnchor constant:-16],
+    [self.bundleLabel mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.top.equalTo(self.appNameLabel.mas_bottom).offset(8);
+        make.left.right.equalTo(self.appNameLabel);
+    }];
 
-        [self.iosVersionLabel.topAnchor constraintEqualToAnchor:self.versionLabel.bottomAnchor constant:8],
-        [self.iosVersionLabel.leadingAnchor constraintEqualToAnchor:self.appNameLabel.leadingAnchor],
-        [self.iosVersionLabel.trailingAnchor constraintLessThanOrEqualToAnchor:self.infoBox.trailingAnchor constant:-16],
+    [self.versionLabel mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.top.equalTo(self.bundleLabel.mas_bottom).offset(8);
+        make.left.right.equalTo(self.appNameLabel);
+    }];
 
-        [self.sizeLabel.topAnchor constraintEqualToAnchor:self.iosVersionLabel.bottomAnchor constant:8],
-        [self.sizeLabel.leadingAnchor constraintEqualToAnchor:self.appNameLabel.leadingAnchor],
-        [self.sizeLabel.trailingAnchor constraintLessThanOrEqualToAnchor:self.infoBox.trailingAnchor constant:-16],
-        [self.sizeLabel.bottomAnchor constraintLessThanOrEqualToAnchor:self.infoBox.bottomAnchor constant:-16],
+    [self.iosVersionLabel mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.top.equalTo(self.versionLabel.mas_bottom).offset(8);
+        make.left.right.equalTo(self.appNameLabel);
+    }];
 
-        // 输出设置卡片
-        [outputBox.topAnchor constraintEqualToAnchor:self.infoBox.bottomAnchor constant:16],
-        [outputBox.leadingAnchor constraintEqualToAnchor:contentView.leadingAnchor constant:16],
-        [outputBox.trailingAnchor constraintEqualToAnchor:contentView.trailingAnchor constant:-16],
+    [self.sizeLabel mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.top.equalTo(self.iosVersionLabel.mas_bottom).offset(8);
+        make.left.right.equalTo(self.appNameLabel);
+        make.bottom.lessThanOrEqualTo(self.infoBox).offset(-16);
+    }];
 
-        [pathLabel.topAnchor constraintEqualToAnchor:outputBox.topAnchor constant:32],
-        [pathLabel.leadingAnchor constraintEqualToAnchor:outputBox.leadingAnchor constant:16],
-        [pathLabel.widthAnchor constraintEqualToConstant:70],
+    // 输出设置卡片
+    [outputBox mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.top.equalTo(self.infoBox.mas_bottom).offset(16);
+        make.left.equalTo(contentView).offset(16);
+        make.right.equalTo(contentView).offset(-16);
+    }];
 
-        [self.pathTextField.centerYAnchor constraintEqualToAnchor:pathLabel.centerYAnchor],
-        [self.pathTextField.leadingAnchor constraintEqualToAnchor:pathLabel.trailingAnchor constant:8],
-        [self.pathTextField.trailingAnchor constraintEqualToAnchor:self.browseButton.leadingAnchor constant:-8],
+    [pathLabel mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.top.equalTo(outputBox).offset(32);
+        make.left.equalTo(outputBox).offset(16);
+        make.width.mas_equalTo(70);
+    }];
 
-        [self.browseButton.centerYAnchor constraintEqualToAnchor:pathLabel.centerYAnchor],
-        [self.browseButton.trailingAnchor constraintEqualToAnchor:outputBox.trailingAnchor constant:-16],
-        [self.browseButton.widthAnchor constraintEqualToConstant:80],
-        [self.browseButton.bottomAnchor constraintLessThanOrEqualToAnchor:outputBox.bottomAnchor constant:-16],
+    [self.pathTextField mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.centerY.equalTo(pathLabel);
+        make.left.equalTo(pathLabel.mas_right).offset(8);
+        make.right.equalTo(self.browseButton.mas_left).offset(-8);
+    }];
 
-        // 操作卡片
-        [self.actionBox.topAnchor constraintEqualToAnchor:outputBox.bottomAnchor constant:16],
-        [self.actionBox.leadingAnchor constraintEqualToAnchor:contentView.leadingAnchor constant:16],
-        [self.actionBox.trailingAnchor constraintEqualToAnchor:contentView.trailingAnchor constant:-16],
+    [self.browseButton mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.centerY.equalTo(pathLabel);
+        make.right.equalTo(outputBox).offset(-16);
+        make.width.mas_equalTo(80);
+        make.bottom.lessThanOrEqualTo(outputBox).offset(-16);
+    }];
 
-        [self.extractButton.topAnchor constraintEqualToAnchor:self.actionBox.topAnchor constant:32],
-        [self.extractButton.leadingAnchor constraintEqualToAnchor:self.actionBox.leadingAnchor constant:16],
-        [self.extractButton.widthAnchor constraintEqualToConstant:120],
+    // 操作卡片
+    [self.actionBox mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.top.equalTo(outputBox.mas_bottom).offset(16);
+        make.left.equalTo(contentView).offset(16);
+        make.right.equalTo(contentView).offset(-16);
+    }];
 
-        [self.removeEmbeddedButton.centerYAnchor constraintEqualToAnchor:self.extractButton.centerYAnchor],
-        [self.removeEmbeddedButton.centerXAnchor constraintEqualToAnchor:self.actionBox.centerXAnchor],
+    // 第一行按钮
+    [self.extractButton mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.top.equalTo(self.actionBox).offset(32);
+        make.left.equalTo(self.actionBox).offset(16);
+        make.width.mas_equalTo(140);
+    }];
 
-        [self.repackButton.centerYAnchor constraintEqualToAnchor:self.extractButton.centerYAnchor],
-        [self.repackButton.trailingAnchor constraintEqualToAnchor:self.actionBox.trailingAnchor constant:-16],
-        [self.repackButton.widthAnchor constraintEqualToConstant:130],
+    [self.removeEmbeddedButton mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.top.equalTo(self.extractButton);
+        make.centerX.equalTo(self.actionBox);
+        make.width.mas_equalTo(140);
+    }];
 
-        // 打开方式按钮（第二行）
-        [self.openInFinderButton.topAnchor constraintEqualToAnchor:self.extractButton.bottomAnchor constant:12],
-        [self.openInFinderButton.leadingAnchor constraintEqualToAnchor:self.actionBox.leadingAnchor constant:16],
-        [self.openInFinderButton.widthAnchor constraintEqualToConstant:140],
-        [self.openInFinderButton.bottomAnchor constraintLessThanOrEqualToAnchor:self.actionBox.bottomAnchor constant:-16],
+    [self.repackButton mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.top.equalTo(self.extractButton);
+        make.right.equalTo(self.actionBox).offset(-16);
+        make.width.mas_equalTo(140);
+    }];
 
-        [self.openInVSCodeButton.centerYAnchor constraintEqualToAnchor:self.openInFinderButton.centerYAnchor],
-        [self.openInVSCodeButton.leadingAnchor constraintEqualToAnchor:self.openInFinderButton.trailingAnchor constant:12],
-        [self.openInVSCodeButton.widthAnchor constraintEqualToConstant:140],
+    // 第二行按钮
+    [self.openInFinderButton mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.top.equalTo(self.extractButton.mas_bottom).offset(12);
+        make.left.equalTo(self.actionBox).offset(16);
+        make.width.mas_equalTo(140);
+        make.bottom.lessThanOrEqualTo(self.actionBox).offset(-16);
+    }];
 
-        // 进度指示器
-        [self.progressIndicator.centerXAnchor constraintEqualToAnchor:contentView.centerXAnchor],
-        [self.progressIndicator.topAnchor constraintEqualToAnchor:self.actionBox.bottomAnchor constant:12],
-        [self.progressIndicator.bottomAnchor constraintLessThanOrEqualToAnchor:contentView.bottomAnchor constant:-12],
-    ]];
+    [self.openInVSCodeButton mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.top.equalTo(self.openInFinderButton);
+        make.centerX.equalTo(self.actionBox);
+        make.width.mas_equalTo(140);
+    }];
+
+    [self.exportPlistButton mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.top.equalTo(self.openInFinderButton);
+        make.right.equalTo(self.actionBox).offset(-16);
+        make.width.mas_equalTo(140);
+        make.bottom.lessThanOrEqualTo(self.actionBox).offset(-16);
+    }];
+
+    // 进度指示器和停止按钮
+    [self.progressIndicator mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.top.equalTo(self.actionBox.mas_bottom).offset(12);
+        make.centerX.equalTo(contentView).offset(-40);
+    }];
+
+    [self.stopButton mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.left.equalTo(self.progressIndicator.mas_right).offset(12);
+        make.centerY.equalTo(self.progressIndicator);
+        make.width.mas_equalTo(60);
+    }];
+
+    // 日志区域
+    [self.logScrollView mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.top.equalTo(self.progressIndicator.mas_bottom).offset(8);
+        make.left.equalTo(contentView).offset(16);
+        make.right.equalTo(contentView).offset(-16);
+        make.height.mas_equalTo(140);
+    }];
+
+    // 版本信息
+    [versionLabel mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.centerX.equalTo(contentView);
+        make.bottom.equalTo(contentView).offset(-8);
+        make.top.greaterThanOrEqualTo(self.logScrollView.mas_bottom).offset(8);
+    }];
 }
 
 - (NSTextField *)createInfoLabel:(NSString *)text {
@@ -279,16 +455,53 @@
 
 #pragma mark - Actions
 
+- (void)stopOperation:(id)sender {
+    if (self.isOperationRunning) {
+        [self log:@"正在停止操作..."];
+        [self.ipaService cancelCurrentTask];
+        self.isOperationRunning = NO;
+
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [self.progressIndicator stopAnimation:nil];
+            self.progressIndicator.hidden = YES;
+            self.stopButton.hidden = YES;
+            [self log:@"操作已停止"];
+        });
+    }
+}
+
 - (void)browsePath:(id)sender {
     NSOpenPanel *panel = [NSOpenPanel openPanel];
     panel.canChooseFiles = NO;
     panel.canChooseDirectories = YES;
     panel.allowsMultipleSelection = NO;
     panel.prompt = @"选择";
+    panel.message = @"选择 IPA 文件的解压输出路径";
 
     if ([panel runModal] == NSModalResponseOK) {
-        self.selectedOutputPath = panel.URL;
-        self.pathTextField.stringValue = panel.URL.path;
+        NSURL *selectedPath = panel.URL;
+
+        // 检查是否已存在 Payload 文件夹
+        NSFileManager *fm = [NSFileManager defaultManager];
+        NSURL *payloadURL = [selectedPath URLByAppendingPathComponent:@"Payload"];
+
+        if ([fm fileExistsAtPath:payloadURL.path]) {
+            NSAlert *alert = [[NSAlert alloc] init];
+            alert.messageText = @"路径已包含 Payload 文件夹";
+            alert.informativeText = @"该目录下已经存在 Payload 文件夹，可能是之前解压的 IPA 文件。请选择一个空目录或重新选择路径。";
+            [alert addButtonWithTitle:@"重新选择"];
+            [alert addButtonWithTitle:@"继续使用此路径"];
+
+            NSModalResponse response = [alert runModal];
+            if (response == NSAlertFirstButtonReturn) {
+                // 用户选择重新选择
+                [self browsePath:sender];
+                return;
+            }
+        }
+
+        self.selectedOutputPath = selectedPath;
+        self.pathTextField.stringValue = selectedPath.path;
         self.extractButton.enabled = (self.currentModel != nil);
     }
 }
@@ -299,8 +512,21 @@
         return;
     }
 
+    // 检查是否已经解压过这个文件
+    if (self.currentModel.isExtracted && [self.currentModel.extractedPath.path containsString:self.selectedOutputPath.path]) {
+        [self showAlert:@"提示" message:@"当前 IPA 已经解压到此目录，可以使用下方按钮进行其他操作"];
+        return;
+    }
+
+    [self clearLog];
+    [self log:@"开始解压 IPA..."];
+    [self log:[NSString stringWithFormat:@"文件: %@", self.currentModel.fileURL.path]];
+    [self log:[NSString stringWithFormat:@"目标: %@", self.selectedOutputPath.path]];
+
+    self.isOperationRunning = YES;
     self.progressIndicator.hidden = NO;
     [self.progressIndicator startAnimation:nil];
+    self.stopButton.hidden = NO;
 
     dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
         NSError *error = nil;
@@ -311,10 +537,15 @@
         dispatch_async(dispatch_get_main_queue(), ^{
             [self.progressIndicator stopAnimation:nil];
             self.progressIndicator.hidden = YES;
+            self.stopButton.hidden = YES;
+            self.isOperationRunning = NO;
 
             if (appURL) {
                 self.currentModel.extractedPath = appURL;
                 self.currentModel.isExtracted = YES;
+
+                [self log:@"解压成功"];
+                [self log:[NSString stringWithFormat:@"App 路径: %@", appURL.path]];
 
                 // 解析详细信息
                 [self parseAndDisplayIPAInfo:appURL];
@@ -324,10 +555,13 @@
                 self.repackButton.enabled = YES;
                 self.openInFinderButton.enabled = YES;
                 self.openInVSCodeButton.enabled = YES;
+                self.exportPlistButton.enabled = YES;
 
                 // 显示成功提示
                 [self showAlert:@"解压成功" message:@"IPA 已解压，可以使用下方按钮打开"];
             } else {
+                [self log:@"解压失败"];
+                [self log:[NSString stringWithFormat:@"错误: %@", error.localizedDescription ?: @"未知错误"]];
                 [self showAlert:@"解压失败" message:error.localizedDescription ?: @"未知错误"];
             }
         });
@@ -350,6 +584,12 @@
         self.versionLabel.stringValue = [NSString stringWithFormat:@"版本：%@ (%@)", self.currentModel.shortVersion, self.currentModel.buildVersion];
         self.iosVersionLabel.stringValue = [NSString stringWithFormat:@"最低 iOS：%@", self.currentModel.minOSVersion];
     }
+
+    // 提取并显示 app 图标
+    NSImage *appIcon = [self.ipaService extractAppIcon:appURL error:&error];
+    if (appIcon) {
+        self.iconImageView.image = appIcon;
+    }
 }
 
 - (void)removeEmbedded:(id)sender {
@@ -357,6 +597,8 @@
         [self showAlert:@"错误" message:@"请先解压 IPA"];
         return;
     }
+
+    [self log:@"开始递归删除 embedded.mobileprovision 文件..."];
 
     self.progressIndicator.hidden = NO;
     [self.progressIndicator startAnimation:nil];
@@ -371,13 +613,16 @@
             self.progressIndicator.hidden = YES;
 
             if (deletedFiles.count > 0) {
+                [self log:[NSString stringWithFormat:@"成功删除 %lu 个 embedded.mobileprovision 文件", (unsigned long)deletedFiles.count]];
                 NSString *fileList = [deletedFiles componentsJoinedByString:@"\n"];
                 [self showAlert:@"删除成功"
                         message:[NSString stringWithFormat:@"已删除 %lu 个 embedded.mobileprovision 文件:\n\n%@",
                                 (unsigned long)deletedFiles.count, fileList]];
             } else if (error) {
+                [self log:[NSString stringWithFormat:@"删除失败: %@", error.localizedDescription]];
                 [self showAlert:@"删除失败" message:error.localizedDescription];
             } else {
+                [self log:@"未找到任何 embedded.mobileprovision 文件"];
                 [self showAlert:@"提示" message:@"未找到任何 embedded.mobileprovision 文件"];
             }
         });
@@ -398,24 +643,34 @@
     panel.message = @"选择保存 app.ipa 的位置";
 
     if ([panel runModal] == NSModalResponseOK) {
+        NSURL *destDir = panel.URL;
+        [self log:@"开始打包为 app.ipa..."];
+        [self log:[NSString stringWithFormat:@"目标: %@", destDir.path]];
+
+        self.isOperationRunning = YES;
         self.progressIndicator.hidden = NO;
         [self.progressIndicator startAnimation:nil];
+        self.stopButton.hidden = NO;
 
         dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
             NSError *error = nil;
             BOOL success = [self.ipaService repackAsAppIPA:self.currentModel.extractedPath
-                                               toDirectory:panel.URL
+                                               toDirectory:destDir
                                                      error:&error];
 
             dispatch_async(dispatch_get_main_queue(), ^{
                 [self.progressIndicator stopAnimation:nil];
                 self.progressIndicator.hidden = YES;
+                self.stopButton.hidden = YES;
+                self.isOperationRunning = NO;
 
                 if (success) {
-                    NSURL *outputFile = [panel.URL URLByAppendingPathComponent:@"app.ipa"];
+                    NSURL *outputFile = [destDir URLByAppendingPathComponent:@"app.ipa"];
+                    [self log:[NSString stringWithFormat:@"打包成功: %@", outputFile.path]];
                     [self showAlert:@"打包成功"
                             message:[NSString stringWithFormat:@"已保存到: %@", outputFile.path]];
                 } else {
+                    [self log:[NSString stringWithFormat:@"打包失败: %@", error.localizedDescription]];
                     [self showAlert:@"打包失败" message:error.localizedDescription];
                 }
             });
@@ -441,24 +696,130 @@
     [self.ipaService openWithVSCode:self.currentModel.extractedPath.path];
 }
 
+- (void)exportInfoPlist:(id)sender {
+    if (!self.currentModel.extractedPath) {
+        [self showAlert:@"错误" message:@"请先解压 IPA"];
+        return;
+    }
+
+    NSSavePanel *panel = [NSSavePanel savePanel];
+    panel.nameFieldStringValue = @"Info.plist";
+    panel.prompt = @"导出";
+
+    if ([panel runModal] == NSModalResponseOK) {
+        NSError *error = nil;
+        if ([self.ipaService exportInfoPlist:self.currentModel.extractedPath toURL:panel.URL error:&error]) {
+            [self showAlert:@"导出成功" message:[NSString stringWithFormat:@"已保存到: %@", panel.URL.path]];
+        } else {
+            [self showAlert:@"导出失败" message:error.localizedDescription];
+        }
+    }
+}
+
+- (void)clearOutputDirectory:(id)sender {
+    if (!self.selectedOutputPath) {
+        [self showAlert:@"提示" message:@"请先选择输出目录"];
+        return;
+    }
+
+    NSAlert *alert = [[NSAlert alloc] init];
+    alert.messageText = @"确认清空";
+    alert.informativeText = @"确定要清空输出目录吗？此操作不可恢复。";
+    [alert addButtonWithTitle:@"清空"];
+    [alert addButtonWithTitle:@"取消"];
+    alert.alertStyle = NSAlertStyleWarning;
+
+    if ([alert runModal] == NSAlertFirstButtonReturn) {
+        NSFileManager *fm = [NSFileManager defaultManager];
+        NSError *error = nil;
+        NSArray *contents = [fm contentsOfDirectoryAtURL:self.selectedOutputPath
+                              includingPropertiesForKeys:nil
+                                                 options:0
+                                                   error:&error];
+        if (contents) {
+            NSInteger deletedCount = 0;
+            for (NSURL *url in contents) {
+                [fm removeItemAtURL:url error:nil];
+                deletedCount++;
+            }
+            [self showAlert:@"完成" message:[NSString stringWithFormat:@"已删除 %ld 个项目", (long)deletedCount]];
+        }
+    }
+}
+
+- (void)showAbout:(id)sender {
+    NSAlert *alert = [[NSAlert alloc] init];
+    alert.messageText = @"IPAspeed";
+    alert.informativeText = @"版本 2.0\n\n一款简洁的 IPA 文件管理工具\n\n功能：\n• 解压 IPA 文件\n• 递归删除 embedded.mobileprovision\n• 重新打包为 app.ipa\n• 支持访达和 VSCode 打开";
+    [alert runModal];
+}
+
 #pragma mark - DropAreaViewDelegate
 
 - (void)dropAreaView:(DropAreaView *)view didReceiveFile:(NSURL *)fileURL {
+    [self clearLog];
+    [self log:@"已拖入 IPA 文件"];
+    [self log:[NSString stringWithFormat:@"文件: %@", fileURL.lastPathComponent]];
+
     self.currentModel = [[IPAModel alloc] initWithFileURL:fileURL];
     [self.currentModel parseInfo:nil];
 
-    // 更新界面显示文件名
-    NSString *fileName = fileURL.lastPathComponent;
+    // 更新 DropAreaView 显示文件名
+    self.dropAreaView.currentFileURL = fileURL;
+    [self.dropAreaView setNeedsDisplay:YES];
+
+    // 更新界面显示文件大小
     NSString *sizeStr = [NSByteCountFormatter stringFromByteCount:self.currentModel.fileSize
                                                        countStyle:NSByteCountFormatterCountStyleFile];
 
     self.sizeLabel.stringValue = [NSString stringWithFormat:@"文件大小：%@", sizeStr];
 
-    // 如果有已选择的输出路径，启用解压按钮
-    self.extractButton.enabled = (self.selectedOutputPath != nil);
+    // 如果没有已选择的输出路径，自动弹出路径选择对话框
+    if (!self.selectedOutputPath) {
+        [self log:@"请选择解压输出路径"];
+        [self browsePath:nil];
+    } else {
+        self.extractButton.enabled = YES;
+        [self log:[NSString stringWithFormat:@"输出路径: %@", self.selectedOutputPath.path]];
+    }
 }
 
 #pragma mark - Helper
+
+- (void)log:(NSString *)message {
+    if (!message || !self.logTextView) return;
+
+    // 强制设置文字颜色
+    self.logTextView.textColor = [NSColor whiteColor];
+
+    // 获取当前时间
+    NSDateFormatter *formatter = [[NSDateFormatter alloc] init];
+    [formatter setDateFormat:@"HH:mm:ss"];
+    NSString *timeStr = [formatter stringFromDate:[NSDate date]];
+
+    // 构造日志文本
+    NSString *logMessage = [NSString stringWithFormat:@"[%@] %@\n", timeStr, message];
+
+    // 使用属性字符串确保文本颜色正确
+    NSDictionary *attrs = @{
+        NSFontAttributeName: [NSFont fontWithName:@"Menlo" size:11],
+        NSForegroundColorAttributeName: [NSColor whiteColor]
+    };
+    NSAttributedString *attrStr = [[NSAttributedString alloc] initWithString:logMessage attributes:attrs];
+
+    // 确保在主线程更新
+    dispatch_async(dispatch_get_main_queue(), ^{
+        [[self.logTextView textStorage] appendAttributedString:attrStr];
+        [self.logTextView scrollRangeToVisible:NSMakeRange([[self.logTextView string] length], 0)];
+    });
+}
+
+- (void)clearLog {
+    if (!self.logTextView) return;
+    dispatch_async(dispatch_get_main_queue(), ^{
+        [self.logTextView.textStorage setAttributedString:[[NSAttributedString alloc] initWithString:@""]];
+    });
+}
 
 - (void)showAlert:(NSString *)title message:(NSString *)message {
     NSAlert *alert = [[NSAlert alloc] init];

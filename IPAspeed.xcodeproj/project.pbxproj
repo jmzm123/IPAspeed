@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		764BB7A1D68F973F5A20CF45 /* Pods_IPAspeed.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 97DD8E8E1560F4B6F78195DB /* Pods_IPAspeed.framework */; };
 		8E1234561234567890000001 /* AppDelegate.m in Sources */ = {isa = PBXBuildFile; fileRef = 8E1234561234567890000002 /* AppDelegate.m */; };
 		8E1234561234567890000003 /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 8E1234561234567890000004 /* main.m */; };
 		8E1234561234567890000005 /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8E1234561234567890000006 /* Cocoa.framework */; };
@@ -15,25 +16,30 @@
 		8E1234561234567890000029 /* DropAreaView.m in Sources */ = {isa = PBXBuildFile; fileRef = 8E123456123456789000002C /* DropAreaView.m */; };
 		8E123456123456789000002D /* ActionPanelView.m in Sources */ = {isa = PBXBuildFile; fileRef = 8E123456123456789000002E /* ActionPanelView.m */; };
 		8E1234561234567890000030 /* MainWindowController.m in Sources */ = {isa = PBXBuildFile; fileRef = 8E1234561234567890000031 /* MainWindowController.m */; };
+		8E1234561234567890000034 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 8E1234561234567890000033 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		8E1234561234567890000007 /* IPAspeed.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = IPAspeed.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		2D16914F3CD31E067E3FFFB1 /* Pods-IPAspeed.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-IPAspeed.debug.xcconfig"; path = "Target Support Files/Pods-IPAspeed/Pods-IPAspeed.debug.xcconfig"; sourceTree = "<group>"; };
+		390A6B77E1D06A5CB6B0D2D4 /* Pods-IPAspeed.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-IPAspeed.release.xcconfig"; path = "Target Support Files/Pods-IPAspeed/Pods-IPAspeed.release.xcconfig"; sourceTree = "<group>"; };
 		8E1234561234567890000002 /* AppDelegate.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = AppDelegate.m; sourceTree = "<group>"; };
-		8E1234561234567890000008 /* AppDelegate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = AppDelegate.h; sourceTree = "<group>"; };
 		8E1234561234567890000004 /* main.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = main.m; sourceTree = "<group>"; };
-		8E1234561234567890000009 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		8E1234561234567890000006 /* Cocoa.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Cocoa.framework; path = System/Library/Frameworks/Cocoa.framework; sourceTree = SDKROOT; };
+		8E1234561234567890000007 /* IPAspeed.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = IPAspeed.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		8E1234561234567890000008 /* AppDelegate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = AppDelegate.h; sourceTree = "<group>"; };
+		8E1234561234567890000009 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		8E123456123456789000001B /* IPAModel.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = IPAModel.m; sourceTree = "<group>"; };
 		8E123456123456789000001C /* IPAModel.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = IPAModel.h; sourceTree = "<group>"; };
 		8E1234561234567890000027 /* IPAService.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = IPAService.m; sourceTree = "<group>"; };
 		8E1234561234567890000028 /* IPAService.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = IPAService.h; sourceTree = "<group>"; };
-		8E123456123456789000002C /* DropAreaView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = DropAreaView.m; sourceTree = "<group>"; };
 		8E123456123456789000002A /* DropAreaView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = DropAreaView.h; sourceTree = "<group>"; };
+		8E123456123456789000002C /* DropAreaView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = DropAreaView.m; sourceTree = "<group>"; };
 		8E123456123456789000002E /* ActionPanelView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ActionPanelView.m; sourceTree = "<group>"; };
 		8E123456123456789000002F /* ActionPanelView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ActionPanelView.h; sourceTree = "<group>"; };
 		8E1234561234567890000031 /* MainWindowController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MainWindowController.m; sourceTree = "<group>"; };
 		8E1234561234567890000032 /* MainWindowController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MainWindowController.h; sourceTree = "<group>"; };
+		8E1234561234567890000033 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		97DD8E8E1560F4B6F78195DB /* Pods_IPAspeed.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_IPAspeed.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -42,24 +48,37 @@
 			buildActionMask = 2147483647;
 			files = (
 				8E1234561234567890000005 /* Cocoa.framework in Frameworks */,
+				764BB7A1D68F973F5A20CF45 /* Pods_IPAspeed.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		8E1234561234567890000011 /* IPAspeed */ = {
+		51CCC37E89108449EB632CCD /* Pods */ = {
+			isa = PBXGroup;
+			children = (
+				2D16914F3CD31E067E3FFFB1 /* Pods-IPAspeed.debug.xcconfig */,
+				390A6B77E1D06A5CB6B0D2D4 /* Pods-IPAspeed.release.xcconfig */,
+			);
+			name = Pods;
+			path = Pods;
+			sourceTree = "<group>";
+		};
+		8E1234561234567890000011 = {
 			isa = PBXGroup;
 			children = (
 				8E1234561234567890000012 /* IPAspeed */,
 				8E1234561234567890000013 /* Frameworks */,
 				8E1234561234567890000014 /* Products */,
+				51CCC37E89108449EB632CCD /* Pods */,
 			);
 			sourceTree = "<group>";
 		};
 		8E1234561234567890000012 /* IPAspeed */ = {
 			isa = PBXGroup;
 			children = (
+				8E1234561234567890000033 /* Assets.xcassets */,
 				8E123456123456789000001D /* Models */,
 				8E1234561234567890000025 /* Services */,
 				8E123456123456789000002B /* Views */,
@@ -71,6 +90,23 @@
 				8E1234561234567890000009 /* Info.plist */,
 			);
 			path = IPAspeed;
+			sourceTree = "<group>";
+		};
+		8E1234561234567890000013 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				8E1234561234567890000006 /* Cocoa.framework */,
+				97DD8E8E1560F4B6F78195DB /* Pods_IPAspeed.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		8E1234561234567890000014 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				8E1234561234567890000007 /* IPAspeed.app */,
+			);
+			name = Products;
 			sourceTree = "<group>";
 		};
 		8E123456123456789000001D /* Models */ = {
@@ -102,22 +138,6 @@
 			path = Views;
 			sourceTree = "<group>";
 		};
-		8E1234561234567890000013 /* Frameworks */ = {
-			isa = PBXGroup;
-			children = (
-				8E1234561234567890000006 /* Cocoa.framework */,
-			);
-			name = Frameworks;
-			sourceTree = "<group>";
-		};
-		8E1234561234567890000014 /* Products */ = {
-			isa = PBXGroup;
-			children = (
-				8E1234561234567890000007 /* IPAspeed.app */,
-			);
-			name = Products;
-			sourceTree = "<group>";
-		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -125,9 +145,11 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 8E1234561234567890000016 /* Build configuration list for PBXNativeTarget "IPAspeed" */;
 			buildPhases = (
+				CA52FB060CEC4D03EE2E3FDD /* [CP] Check Pods Manifest.lock */,
 				8E1234561234567890000017 /* Sources */,
 				8E1234561234567890000010 /* Frameworks */,
 				8E1234561234567890000018 /* Resources */,
+				3BC587957EF230DD3A1EE350 /* [CP] Embed Pods Frameworks */,
 			);
 			buildRules = (
 			);
@@ -160,7 +182,7 @@
 				en,
 				Base,
 			);
-			mainGroup = 8E1234561234567890000011 /* IPAspeed */;
+			mainGroup = 8E1234561234567890000011;
 			productRefGroup = 8E1234561234567890000014 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -175,10 +197,53 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				8E1234561234567890000034 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		3BC587957EF230DD3A1EE350 /* [CP] Embed Pods Frameworks */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-IPAspeed/Pods-IPAspeed-frameworks-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			name = "[CP] Embed Pods Frameworks";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-IPAspeed/Pods-IPAspeed-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-IPAspeed/Pods-IPAspeed-frameworks.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+		CA52FB060CEC4D03EE2E3FDD /* [CP] Check Pods Manifest.lock */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
+				"${PODS_ROOT}/Manifest.lock",
+			);
+			name = "[CP] Check Pods Manifest.lock";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/Pods-IPAspeed-checkManifestLockResult.txt",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
+			showEnvVarsInLog = 0;
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		8E1234561234567890000017 /* Sources */ = {
@@ -316,25 +381,28 @@
 		};
 		8E1234561234567890000023 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 2D16914F3CD31E067E3FFFB1 /* Pods-IPAspeed.debug.xcconfig */;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = NO;
 				CODE_SIGN_ENTITLEMENTS = IPAspeed/IPAspeed.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "";
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = 5WD98YVZ8V;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = NO;
 				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = IPAspeed/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = IPAspeed;
-				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
-				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				HEADER_SEARCH_PATHS = (
 					"$(inherited)",
 					"$(SRCROOT)/IPAspeed",
 				);
+				INFOPLIST_FILE = IPAspeed/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = IPAspeed;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
@@ -350,25 +418,28 @@
 		};
 		8E1234561234567890000024 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 390A6B77E1D06A5CB6B0D2D4 /* Pods-IPAspeed.release.xcconfig */;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = NO;
 				CODE_SIGN_ENTITLEMENTS = IPAspeed/IPAspeed.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "";
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = 5WD98YVZ8V;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = NO;
 				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = IPAspeed/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = IPAspeed;
-				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
-				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				HEADER_SEARCH_PATHS = (
 					"$(inherited)",
 					"$(SRCROOT)/IPAspeed",
 				);
+				INFOPLIST_FILE = IPAspeed/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = IPAspeed;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",

@@ -5,6 +5,15 @@ NSString *const IPAErrorDomain = @"com.ipaspeed.error";
 
 @implementation IPAService
 
+#pragma mark - Task Management
+
+- (void)cancelCurrentTask {
+    if (self.currentTask && [self.currentTask isRunning]) {
+        [self.currentTask terminate];
+        self.currentTask = nil;
+    }
+}
+
 #pragma mark - Extract
 
 - (NSURL *)extractIPA:(NSURL *)ipaURL toURL:(NSURL *)destURL error:(NSError **)error {
@@ -54,6 +63,7 @@ NSString *const IPAErrorDomain = @"com.ipaspeed.error";
     }
 
     NSTask *task = [[NSTask alloc] init];
+    self.currentTask = task;
     [task setLaunchPath:@"/usr/bin/unzip"];
     [task setArguments:@[@"-q", ipaURL.path, @"-d", destURL.path]];
 
@@ -140,6 +150,7 @@ NSString *const IPAErrorDomain = @"com.ipaspeed.error";
     NSURL *destURL = [destDir URLByAppendingPathComponent:@"app.ipa"];
 
     NSTask *task = [[NSTask alloc] init];
+    self.currentTask = task;
     [task setLaunchPath:@"/usr/bin/zip"];
     [task setArguments:@[@"-q", @"-r", destURL.path, @"Payload"]];
     [task setCurrentDirectoryPath:tempDir.path];
@@ -325,6 +336,87 @@ NSString *const IPAErrorDomain = @"com.ipaspeed.error";
     [task setLaunchPath:@"/usr/bin/open"];
     [task setArguments:@[@"-b", @"com.microsoft.VSCode", path]];
     [task launch];
+}
+
+#pragma mark - Extract Icon
+
+- (NSImage *)extractAppIcon:(NSURL *)appURL error:(NSError **)error {
+    if (!appURL) {
+        if (error) {
+            *error = [NSError errorWithDomain:IPAErrorDomain
+                                          code:IPAErrorInvalidFormat
+                                      userInfo:@{NSLocalizedDescriptionKey: @"app 路径不能为空"}];
+        }
+        return nil;
+    }
+
+    NSFileManager *fm = [NSFileManager defaultManager];
+    NSString *appPath = appURL.path;
+
+    // 首先尝试从 Assets.xcassets/AppIcon.appiconset/ 查找（现代 iOS 应用）
+    NSURL *appIconSetURL = [appURL URLByAppendingPathComponent:@"Assets.xcassets/AppIcon.appiconset"];
+    if ([fm fileExistsAtPath:appIconSetURL.path]) {
+        NSArray *contents = [fm contentsOfDirectoryAtPath:appIconSetURL.path error:nil];
+        // 查找最大的图标文件
+        NSImage *largestIcon = nil;
+        CGFloat largestSize = 0;
+
+        for (NSString *filename in contents) {
+            if ([filename hasSuffix:@".png"] || [filename hasSuffix:@".jpg"] || [filename hasSuffix:@".jpeg"]) {
+                NSString *iconPath = [appIconSetURL.path stringByAppendingPathComponent:filename];
+                NSImage *image = [[NSImage alloc] initWithContentsOfFile:iconPath];
+                if (image) {
+                    CGFloat size = image.size.width * image.size.height;
+                    if (size > largestSize) {
+                        largestSize = size;
+                        largestIcon = image;
+                    }
+                }
+            }
+        }
+
+        if (largestIcon) {
+            return largestIcon;
+        }
+    }
+
+    // 尝试从 Info.plist 获取图标文件名（旧版方式）
+    NSURL *plistURL = [appURL URLByAppendingPathComponent:@"Info.plist"];
+    if (![fm fileExistsAtPath:plistURL.path]) {
+        return [NSImage imageWithSystemSymbolName:@"app" accessibilityDescription:@"App"];
+    }
+
+    NSDictionary *plist = [NSDictionary dictionaryWithContentsOfURL:plistURL];
+    NSArray *iconFiles = plist[@"CFBundleIconFiles"];
+    if (!iconFiles) {
+        // 尝试旧的键名
+        iconFiles = plist[@"CFBundleIcons"][@"CFBundlePrimaryIcon"][@"CFBundleIconFiles"];
+    }
+
+    if (iconFiles && iconFiles.count > 0) {
+        NSString *iconPath = iconFiles.firstObject;
+
+        // 可能的路径列表
+        NSArray *possiblePaths = @[
+            [appPath stringByAppendingPathComponent:iconPath],
+            [appPath stringByAppendingPathComponent:[iconPath stringByAppendingString:@"@2x"]],
+            [appPath stringByAppendingPathComponent:[iconPath stringByAppendingString:@"@3x"]],
+            [[appPath stringByAppendingPathComponent:@"Assets"] stringByAppendingPathComponent:iconPath],
+            [[appPath stringByAppendingPathComponent:@"Assets"] stringByAppendingPathComponent:[iconPath stringByAppendingString:@"@2x"]]
+        ];
+
+        for (NSString *path in possiblePaths) {
+            if ([fm fileExistsAtPath:path]) {
+                NSImage *image = [[NSImage alloc] initWithContentsOfFile:path];
+                if (image) {
+                    return image;
+                }
+            }
+        }
+    }
+
+    // 如果没有找到图标，返回系统图标
+    return [NSImage imageWithSystemSymbolName:@"app.fill" accessibilityDescription:@"App"];
 }
 
 @end

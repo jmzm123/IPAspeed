@@ -15,6 +15,12 @@ extern NSString *const IPAErrorDomain;
 
 @interface IPAService : NSObject
 
+// 当前正在运行的任务（可用于取消操作）
+@property (nonatomic, strong, nullable) NSTask *currentTask;
+
+// 取消当前操作
+- (void)cancelCurrentTask;
+
 // 解压 IPA 到指定目录
 - (NSURL * _Nullable)extractIPA:(NSURL *)ipaURL
                          toURL:(NSURL *)destURL
@@ -49,6 +55,9 @@ extern NSString *const IPAErrorDomain;
 
 // 用 VSCode 打开路径
 - (void)openWithVSCode:(NSString *)path;
+
+// 提取 App 图标
+- (NSImage * _Nullable)extractAppIcon:(NSURL *)appURL error:(NSError **)error;
 
 @end
 
