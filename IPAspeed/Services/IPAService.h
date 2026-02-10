@@ -59,6 +59,10 @@ extern NSString *const IPAErrorDomain;
 // 提取 App 图标
 - (NSImage * _Nullable)extractAppIcon:(NSURL *)appURL error:(NSError **)error;
 
+// 检查 OMSDK Info.plist 配置
+// 返回检查结果字典，包含每个配置项的检查状态
+- (NSDictionary * _Nullable)checkOMSDKInfoPlist:(NSURL *)appURL error:(NSError **)error;
+
 @end
 
 NS_ASSUME_NONNULL_END

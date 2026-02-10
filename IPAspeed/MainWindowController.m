@@ -28,6 +28,7 @@
 @property (nonatomic, strong) NSBox *actionBox;
 @property (nonatomic, strong) NSTextField *usageTipLabel;
 @property (nonatomic, strong) NSButton *exportPlistButton;
+@property (nonatomic, strong) NSButton *checkOMSDKPlistButton;
 @property (nonatomic, strong) NSScrollView *logScrollView;
 @property (nonatomic, strong) NSTextView *logTextView;
 
@@ -230,6 +231,13 @@
     self.exportPlistButton.translatesAutoresizingMaskIntoConstraints = NO;
     [self.actionBox addSubview:self.exportPlistButton];
 
+    // 检查 OMSDK Info.plist 按钮
+    self.checkOMSDKPlistButton = [NSButton buttonWithTitle:@"检查 OMSDK Info.plist" target:self action:@selector(checkOMSDKPlist:)];
+    self.checkOMSDKPlistButton.bezelStyle = NSBezelStyleRounded;
+    self.checkOMSDKPlistButton.enabled = NO;
+    self.checkOMSDKPlistButton.translatesAutoresizingMaskIntoConstraints = NO;
+    [self.actionBox addSubview:self.checkOMSDKPlistButton];
+
     // 进度指示器
     self.progressIndicator = [[NSProgressIndicator alloc] initWithFrame:NSZeroRect];
     self.progressIndicator.style = NSProgressIndicatorStyleSpinning;
@@ -252,20 +260,20 @@
     self.logScrollView.borderType = NSBezelBorder;
     self.logScrollView.translatesAutoresizingMaskIntoConstraints = NO;
     self.logScrollView.drawsBackground = YES;
-    self.logScrollView.backgroundColor = [NSColor colorWithCalibratedRed:0.12 green:0.12 blue:0.12 alpha:1.0];
+    self.logScrollView.backgroundColor = [NSColor whiteColor];
     [contentView addSubview:self.logScrollView];
 
-    self.logTextView = [[NSTextView alloc] init];
+    self.logTextView = [[NSTextView alloc] initWithFrame:NSMakeRect(0, 0, 100, 100)];
     self.logTextView.editable = NO;
     self.logTextView.selectable = YES;
-    self.logTextView.font = [NSFont fontWithName:@"Menlo" size:11];
-    self.logTextView.backgroundColor = [NSColor clearColor];
-    self.logTextView.textColor = [NSColor whiteColor];  // 强制设置文字颜色
+    self.logTextView.font = [NSFont monospacedSystemFontOfSize:11 weight:NSFontWeightRegular];
+    self.logTextView.backgroundColor = [NSColor whiteColor];
+    self.logTextView.textColor = [NSColor blackColor];
     self.logTextView.textContainerInset = NSMakeSize(8, 8);
     self.logTextView.maxSize = NSMakeSize(FLT_MAX, FLT_MAX);
     self.logTextView.verticallyResizable = YES;
     self.logTextView.textContainer.heightTracksTextView = NO;
-    self.logTextView.textContainer.widthTracksTextView = YES;  // 确保宽度跟踪
+    self.logTextView.autoresizingMask = NSViewWidthSizable;
     self.logScrollView.documentView = self.logTextView;
 
     // 版本信息标签
@@ -397,7 +405,6 @@
         make.top.equalTo(self.extractButton.mas_bottom).offset(12);
         make.left.equalTo(self.actionBox).offset(16);
         make.width.mas_equalTo(140);
-        make.bottom.lessThanOrEqualTo(self.actionBox).offset(-16);
     }];
 
     [self.openInVSCodeButton mas_makeConstraints:^(MASConstraintMaker *make) {
@@ -410,6 +417,13 @@
         make.top.equalTo(self.openInFinderButton);
         make.right.equalTo(self.actionBox).offset(-16);
         make.width.mas_equalTo(140);
+    }];
+
+    // 第三行按钮
+    [self.checkOMSDKPlistButton mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.top.equalTo(self.exportPlistButton.mas_bottom).offset(12);
+        make.centerX.equalTo(self.actionBox);
+        make.width.mas_equalTo(200);
         make.bottom.lessThanOrEqualTo(self.actionBox).offset(-16);
     }];
 
@@ -509,7 +523,7 @@
 
 - (void)extractIPA:(id)sender {
     if (!self.currentModel || !self.selectedOutputPath) {
-        [self showAlert:@"错误" message:@"请先拖拽 IPA 文件并选择输出路径"];
+        [self showAlert:@"错误" message:@"请先导入 IPA 文件并选择输出路径"];
         return;
     }
 
@@ -520,9 +534,11 @@
     }
 
     [self clearLog];
+    [self log:@"========================================"];
     [self log:@"开始解压 IPA..."];
     [self log:[NSString stringWithFormat:@"文件: %@", self.currentModel.fileURL.path]];
     [self log:[NSString stringWithFormat:@"目标: %@", self.selectedOutputPath.path]];
+    [self log:@"========================================"];
 
     self.isOperationRunning = YES;
     self.progressIndicator.hidden = NO;
@@ -545,8 +561,10 @@
                 self.currentModel.extractedPath = appURL;
                 self.currentModel.isExtracted = YES;
 
-                [self log:@"解压成功"];
+                [self log:@"========================================"];
+                [self log:@"✓ 解压成功!"];
                 [self log:[NSString stringWithFormat:@"App 路径: %@", appURL.path]];
+                [self log:@"========================================"];
 
                 // 解析详细信息
                 [self parseAndDisplayIPAInfo:appURL];
@@ -557,12 +575,14 @@
                 self.openInFinderButton.enabled = YES;
                 self.openInVSCodeButton.enabled = YES;
                 self.exportPlistButton.enabled = YES;
+                self.checkOMSDKPlistButton.enabled = YES;
 
                 // 显示成功提示
                 [self showAlert:@"解压成功" message:@"IPA 已解压，可以使用下方按钮打开"];
             } else {
-                [self log:@"解压失败"];
-                [self log:[NSString stringWithFormat:@"错误: %@", error.localizedDescription ?: @"未知错误"]];
+                [self log:@"========================================"];
+                [self log:[NSString stringWithFormat:@"✗ 解压失败: %@", error.localizedDescription ?: @"未知错误"]];
+                [self log:@"========================================"];
                 [self showAlert:@"解压失败" message:error.localizedDescription ?: @"未知错误"];
             }
         });
@@ -599,7 +619,9 @@
         return;
     }
 
+    [self log:@"========================================"];
     [self log:@"开始递归删除 embedded.mobileprovision 文件..."];
+    [self log:@"========================================"];
 
     self.progressIndicator.hidden = NO;
     [self.progressIndicator startAnimation:nil];
@@ -614,16 +636,22 @@
             self.progressIndicator.hidden = YES;
 
             if (deletedFiles.count > 0) {
-                [self log:[NSString stringWithFormat:@"成功删除 %lu 个 embedded.mobileprovision 文件", (unsigned long)deletedFiles.count]];
+                [self log:[NSString stringWithFormat:@"✓ 成功删除 %lu 个 embedded.mobileprovision 文件", (unsigned long)deletedFiles.count]];
+                for (NSString *file in deletedFiles) {
+                    [self log:[NSString stringWithFormat:@"  - %@", file]];
+                }
+                [self log:@"========================================"];
                 NSString *fileList = [deletedFiles componentsJoinedByString:@"\n"];
                 [self showAlert:@"删除成功"
                         message:[NSString stringWithFormat:@"已删除 %lu 个 embedded.mobileprovision 文件:\n\n%@",
                                 (unsigned long)deletedFiles.count, fileList]];
             } else if (error) {
-                [self log:[NSString stringWithFormat:@"删除失败: %@", error.localizedDescription]];
+                [self log:[NSString stringWithFormat:@"✗ 删除失败: %@", error.localizedDescription]];
+                [self log:@"========================================"];
                 [self showAlert:@"删除失败" message:error.localizedDescription];
             } else {
                 [self log:@"未找到任何 embedded.mobileprovision 文件"];
+                [self log:@"========================================"];
                 [self showAlert:@"提示" message:@"未找到任何 embedded.mobileprovision 文件"];
             }
         });
@@ -645,8 +673,11 @@
 
     if ([panel runModal] == NSModalResponseOK) {
         NSURL *destDir = panel.URL;
-        [self log:@"开始打包为 app.ipa..."];
-        [self log:[NSString stringWithFormat:@"目标: %@", destDir.path]];
+        [self log:@"========================================"];
+        [self log:@"开始重新打包为 app.ipa..."];
+        [self log:[NSString stringWithFormat:@"源目录: %@", self.currentModel.extractedPath.path]];
+        [self log:[NSString stringWithFormat:@"目标目录: %@", destDir.path]];
+        [self log:@"========================================"];
 
         self.isOperationRunning = YES;
         self.progressIndicator.hidden = NO;
@@ -667,11 +698,16 @@
 
                 if (success) {
                     NSURL *outputFile = [destDir URLByAppendingPathComponent:@"app.ipa"];
-                    [self log:[NSString stringWithFormat:@"打包成功: %@", outputFile.path]];
+                    [self log:@"========================================"];
+                    [self log:[NSString stringWithFormat:@"✓ 打包成功!"]];
+                    [self log:[NSString stringWithFormat:@"输出文件: %@", outputFile.path]];
+                    [self log:@"========================================"];
                     [self showAlert:@"打包成功"
                             message:[NSString stringWithFormat:@"已保存到: %@", outputFile.path]];
                 } else {
-                    [self log:[NSString stringWithFormat:@"打包失败: %@", error.localizedDescription]];
+                    [self log:@"========================================"];
+                    [self log:[NSString stringWithFormat:@"✗ 打包失败: %@", error.localizedDescription]];
+                    [self log:@"========================================"];
                     [self showAlert:@"打包失败" message:error.localizedDescription];
                 }
             });
@@ -714,6 +750,75 @@
         } else {
             [self showAlert:@"导出失败" message:error.localizedDescription];
         }
+    }
+}
+
+- (void)checkOMSDKPlist:(id)sender {
+    if (!self.currentModel.extractedPath) {
+        [self showAlert:@"错误" message:@"请先解压 IPA"];
+        return;
+    }
+
+    [self log:@"========================================"];
+    [self log:@"开始检查 OMSDK Info.plist 配置..."];
+    [self log:@"========================================"];
+
+    dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
+        NSError *error = nil;
+        NSDictionary *result = [self.ipaService checkOMSDKInfoPlist:self.currentModel.extractedPath error:&error];
+
+        dispatch_async(dispatch_get_main_queue(), ^{
+            if (result) {
+                [self logOMSDKCheckResult:result];
+                [self log:@"========================================"];
+                [self log:@"检查完成"];
+                [self log:@"========================================"];
+            } else {
+                [self log:@"检查失败"];
+                [self log:[NSString stringWithFormat:@"错误: %@", error.localizedDescription ?: @"未知错误"]];
+                [self showAlert:@"检查失败" message:error.localizedDescription ?: @"未知错误"];
+            }
+        });
+    });
+}
+
+- (void)logOMSDKCheckResult:(NSDictionary *)result {
+    // URL Schemes 检查结果
+    NSDictionary *urlSchemes = result[@"URLSchemes"];
+    [self log:@"【URL Schemes】"];
+    [self log:[NSString stringWithFormat:@"  状态: %@", urlSchemes[@"status"]]];
+    if ([urlSchemes[@"hasGamekey"] boolValue]) {
+        [self log:[NSString stringWithFormat:@"  Gamekey: %@", urlSchemes[@"gamekey"]]];
+    } else {
+        [self log:@"  未找到 Gamekey 配置"];
+    }
+    [self log:@""];
+
+    // ATS 检查结果
+    NSDictionary *ats = result[@"ATS"];
+    [self log:@"【ATS (允许任意加载)】"];
+    [self log:[NSString stringWithFormat:@"  状态: %@", ats[@"status"]]];
+    [self log:@""];
+
+    // 隐私权限检查结果
+    [self log:@"【隐私权限说明】"];
+    NSDictionary *privacy = result[@"Privacy"];
+    [self log:[NSString stringWithFormat:@"  媒体库访问: %@", privacy[@"appleMusic"][@"status"]]];
+    [self log:[NSString stringWithFormat:@"  相机访问: %@", privacy[@"camera"][@"status"]]];
+    [self log:[NSString stringWithFormat:@"  相册访问: %@", privacy[@"photoLibrary"][@"status"]]];
+    [self log:@""];
+
+    // Query Schemes 检查结果
+    NSDictionary *querySchemes = result[@"QuerySchemes"];
+    [self log:@"【LSApplicationQueriesSchemes】"];
+    [self log:[NSString stringWithFormat:@"  状态: %@", querySchemes[@"status"]]];
+    [self log:[NSString stringWithFormat:@"  已配置: %@/%@ 项", querySchemes[@"foundCount"], querySchemes[@"totalCount"]]];
+
+    NSArray *missingSchemes = querySchemes[@"missingSchemes"];
+    if (missingSchemes.count > 0) {
+        [self log:[NSString stringWithFormat:@"  缺少: %@", [missingSchemes componentsJoinedByString:@", "]]];
+    } else {
+        [self log:@"  配置完整 ✓"];
     }
 }
 
@@ -788,10 +893,7 @@
 #pragma mark - Helper
 
 - (void)log:(NSString *)message {
-    if (!message || !self.logTextView) return;
-
-    // 强制设置文字颜色
-    self.logTextView.textColor = [NSColor whiteColor];
+    if (!message) return;
 
     // 获取当前时间
     NSDateFormatter *formatter = [[NSDateFormatter alloc] init];
@@ -801,24 +903,31 @@
     // 构造日志文本
     NSString *logMessage = [NSString stringWithFormat:@"[%@] %@\n", timeStr, message];
 
-    // 使用属性字符串确保文本颜色正确
-    NSDictionary *attrs = @{
-        NSFontAttributeName: [NSFont fontWithName:@"Menlo" size:11],
-        NSForegroundColorAttributeName: [NSColor whiteColor]
-    };
-    NSAttributedString *attrStr = [[NSAttributedString alloc] initWithString:logMessage attributes:attrs];
-
     // 确保在主线程更新
-    dispatch_async(dispatch_get_main_queue(), ^{
-        [[self.logTextView textStorage] appendAttributedString:attrStr];
-        [self.logTextView scrollRangeToVisible:NSMakeRange([[self.logTextView string] length], 0)];
-    });
+    if ([NSThread isMainThread]) {
+        [self appendLog:logMessage];
+    } else {
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [self appendLog:logMessage];
+        });
+    }
+}
+
+- (void)appendLog:(NSString *)logMessage {
+    if (!self.logTextView) {
+        return;
+    }
+
+    NSString *currentText = [self.logTextView string] ?: @"";
+    NSString *newText = [currentText stringByAppendingString:logMessage];
+    [self.logTextView setString:newText];
+    [self.logTextView scrollRangeToVisible:NSMakeRange([[self.logTextView string] length], 0)];
 }
 
 - (void)clearLog {
     if (!self.logTextView) return;
     dispatch_async(dispatch_get_main_queue(), ^{
-        [self.logTextView.textStorage setAttributedString:[[NSAttributedString alloc] initWithString:@""]];
+        [self.logTextView setString:@""];
     });
 }
 

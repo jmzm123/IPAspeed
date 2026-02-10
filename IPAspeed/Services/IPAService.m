@@ -15,7 +15,7 @@ NSString *const IPAErrorDomain = @"com.ipaspeed.error";
 }
 
 #pragma mark - Extract
-
+// 解压核心逻辑
 - (NSURL *)extractIPA:(NSURL *)ipaURL toURL:(NSURL *)destURL error:(NSError **)error {
     if (!ipaURL) {
         if (error) {
@@ -25,7 +25,7 @@ NSString *const IPAErrorDomain = @"com.ipaspeed.error";
         }
         return nil;
     }
-
+//创建管理类
     NSFileManager *fm = [NSFileManager defaultManager];
 
     if (![fm fileExistsAtPath:ipaURL.path]) {
@@ -64,6 +64,7 @@ NSString *const IPAErrorDomain = @"com.ipaspeed.error";
 
     NSTask *task = [[NSTask alloc] init];
     self.currentTask = task;
+    //最核心
     [task setLaunchPath:@"/usr/bin/unzip"];
     [task setArguments:@[@"-q", ipaURL.path, @"-d", destURL.path]];
 
@@ -417,6 +418,134 @@ NSString *const IPAErrorDomain = @"com.ipaspeed.error";
 
     // 如果没有找到图标，返回系统图标
     return [NSImage imageWithSystemSymbolName:@"app.fill" accessibilityDescription:@"App"];
+}
+
+#pragma mark - Check OMSDK Info.plist
+
+- (NSDictionary *)checkOMSDKInfoPlist:(NSURL *)appURL error:(NSError **)error {
+    if (!appURL) {
+        if (error) {
+            *error = [NSError errorWithDomain:IPAErrorDomain
+                                          code:IPAErrorInvalidFormat
+                                      userInfo:@{NSLocalizedDescriptionKey: @"app 路径不能为空"}];
+        }
+        return nil;
+    }
+
+    NSURL *plistURL = [appURL URLByAppendingPathComponent:@"Info.plist"];
+
+    if (![[NSFileManager defaultManager] fileExistsAtPath:plistURL.path]) {
+        if (error) {
+            *error = [NSError errorWithDomain:IPAErrorDomain
+                                          code:IPAErrorPlistParseFailed
+                                      userInfo:@{NSLocalizedDescriptionKey: @"Info.plist 不存在"}];
+        }
+        return nil;
+    }
+
+    NSDictionary *plist = [NSDictionary dictionaryWithContentsOfURL:plistURL];
+    if (!plist) {
+        if (error) {
+            *error = [NSError errorWithDomain:IPAErrorDomain
+                                          code:IPAErrorPlistParseFailed
+                                      userInfo:@{NSLocalizedDescriptionKey: @"Info.plist 解析失败"}];
+        }
+        return nil;
+    }
+
+    NSMutableDictionary *result = [NSMutableDictionary dictionary];
+
+    // 1. 检查 CFBundleURLTypes (URL Schemes)
+    NSArray *urlTypes = plist[@"CFBundleURLTypes"];
+    BOOL hasURLTypes = urlTypes && urlTypes.count > 0;
+    BOOL hasGamekeyScheme = NO;
+    NSString *gamekeyValue = nil;
+
+    if (hasURLTypes) {
+        for (NSDictionary *urlType in urlTypes) {
+            NSArray *schemes = urlType[@"CFBundleURLSchemes"];
+            if (schemes && schemes.count > 0) {
+                // 检查是否有类似 Gamekey 的 scheme（以 OM 开头且较长）
+                for (NSString *scheme in schemes) {
+                    if ([scheme hasPrefix:@"OM"] && scheme.length > 5) {
+                        hasGamekeyScheme = YES;
+                        gamekeyValue = scheme;
+                        break;
+                    }
+                }
+            }
+            if (hasGamekeyScheme) break;
+        }
+    }
+
+    result[@"URLSchemes"] = @{
+        @"exists": @(hasURLTypes),
+        @"hasGamekey": @(hasGamekeyScheme),
+        @"gamekey": gamekeyValue ?: @"",
+        @"status": hasGamekeyScheme ? @"✅ 已配置" : @"❌ 未配置"
+    };
+
+    // 2. 检查 NSAppTransportSecurity (ATS)
+    NSDictionary *ats = plist[@"NSAppTransportSecurity"];
+    BOOL allowsArbitraryLoads = [ats[@"NSAllowsArbitraryLoads"] boolValue];
+
+    result[@"ATS"] = @{
+        @"exists": @(ats != nil),
+        @"allowsArbitraryLoads": @(allowsArbitraryLoads),
+        @"status": allowsArbitraryLoads ? @"✅ 已允许" : @"❌ 未允许"
+    };
+
+    // 3. 检查隐私权限说明
+    NSString *musicDesc = plist[@"NSAppleMusicUsageDescription"];
+    NSString *cameraDesc = plist[@"NSCameraUsageDescription"];
+    NSString *photoDesc = plist[@"NSPhotoLibraryUsageDescription"];
+
+    result[@"Privacy"] = @{
+        @"appleMusic": @{
+            @"exists": @(musicDesc != nil),
+            @"value": musicDesc ?: @"",
+            @"status": musicDesc ? @"✅ 已配置" : @"❌ 未配置"
+        },
+        @"camera": @{
+            @"exists": @(cameraDesc != nil),
+            @"value": cameraDesc ?: @"",
+            @"status": cameraDesc ? @"✅ 已配置" : @"❌ 未配置"
+        },
+        @"photoLibrary": @{
+            @"exists": @(photoDesc != nil),
+            @"value": photoDesc ?: @"",
+            @"status": photoDesc ? @"✅ 已配置" : @"❌ 未配置"
+        }
+    };
+
+    // 4. 检查 LSApplicationQueriesSchemes (Schemes 白名单)
+    NSArray *querySchemes = plist[@"LSApplicationQueriesSchemes"];
+    NSArray *requiredSchemes = @[@"mqq", @"sso4399", @"gamehotspot", @"weixinULAPI", @"wechat", @"weixin"];
+    NSMutableArray *missingSchemes = [NSMutableArray array];
+    NSMutableArray *foundSchemes = [NSMutableArray array];
+
+    if (querySchemes && querySchemes.count > 0) {
+        for (NSString *requiredScheme in requiredSchemes) {
+            if ([querySchemes containsObject:requiredScheme]) {
+                [foundSchemes addObject:requiredScheme];
+            } else {
+                [missingSchemes addObject:requiredScheme];
+            }
+        }
+    } else {
+        [missingSchemes addObjectsFromArray:requiredSchemes];
+    }
+
+    result[@"QuerySchemes"] = @{
+        @"exists": @(querySchemes != nil),
+        @"foundSchemes": foundSchemes,
+        @"missingSchemes": missingSchemes,
+        @"totalCount": @(requiredSchemes.count),
+        @"foundCount": @(foundSchemes.count),
+        @"status": missingSchemes.count == 0 ? @"✅ 完整" : [NSString stringWithFormat:@"⚠️ 缺少 %lu 项", (unsigned long)missingSchemes.count]
+    };
+
+    return result;
 }
 
 @end

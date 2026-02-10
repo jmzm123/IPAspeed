@@ -13,6 +13,7 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)actionPanelDidClickCopyBundleID:(IPAModel *)model;
 - (void)actionPanelDidClickRepack:(IPAModel *)model;
 - (void)actionPanelDidClickExportPlist:(IPAModel *)model;
+- (void)actionPanelDidClickCheckOMSDKPlist:(IPAModel *)model;
 @end
 
 @interface ActionPanelView : NSView

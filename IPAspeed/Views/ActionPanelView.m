@@ -9,6 +9,7 @@
 @property (nonatomic, strong) NSButton *bundleIDButton;
 @property (nonatomic, strong) NSButton *repackButton;
 @property (nonatomic, strong) NSButton *exportPlistButton;
+@property (nonatomic, strong) NSButton *checkOMSDKPlistButton;
 @end
 
 @implementation ActionPanelView
@@ -38,6 +39,7 @@
     self.bundleIDButton = [self createButton:@"📋 复制 Bundle ID" action:@selector(copyBundleID:)];
     self.repackButton = [self createButton:@"📦 重新打包成 IPA" action:@selector(repack:)];
     self.exportPlistButton = [self createButton:@"📄 导出 Info.plist" action:@selector(exportPlist:)];
+    self.checkOMSDKPlistButton = [self createButton:@"🔍 检查 OMSDK Info.plist" action:@selector(checkOMSDKPlist:)];
 
     [self layoutButtons];
 }
@@ -65,7 +67,8 @@
         self.removeEmbeddedButton,
         self.bundleIDButton,
         self.repackButton,
-        self.exportPlistButton
+        self.exportPlistButton,
+        self.checkOMSDKPlistButton
     ];
 
     for (NSButton *button in buttons) {
@@ -106,6 +109,10 @@
 
 - (void)exportPlist:(id)sender {
     [self.delegate actionPanelDidClickExportPlist:self.model];
+}
+
+- (void)checkOMSDKPlist:(id)sender {
+    [self.delegate actionPanelDidClickCheckOMSDKPlist:self.model];
 }
 
 @end
