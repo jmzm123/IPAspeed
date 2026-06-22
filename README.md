@@ -53,36 +53,6 @@ pod install
 2. 工具会自动查找 `Payload/*.app`。
 3. 识别成功后，可以直接执行检查、删除 embedded、重新打包等操作，无需再次解压。
 
-## 开发构建
-
-Debug 构建：
-
-```bash
-xcodebuild \
-  -workspace IPAspeed.xcworkspace \
-  -scheme IPAspeed \
-  -configuration Debug \
-  -derivedDataPath build/DerivedData \
-  build
-```
-
-Release 构建：
-
-```bash
-xcodebuild \
-  -workspace IPAspeed.xcworkspace \
-  -scheme IPAspeed \
-  -configuration Release \
-  -derivedDataPath build/DerivedData \
-  build
-```
-
-Release 产物位置：
-
-```text
-build/DerivedData/Build/Products/Release/IPAspeed.app
-```
-
 ## 项目结构
 
 ```text
