@@ -14,9 +14,12 @@
 		8E123456123456789000001A /* IPAModel.m in Sources */ = {isa = PBXBuildFile; fileRef = 8E123456123456789000001B /* IPAModel.m */; };
 		8E1234561234567890000026 /* IPAService.m in Sources */ = {isa = PBXBuildFile; fileRef = 8E1234561234567890000027 /* IPAService.m */; };
 		8E1234561234567890000029 /* DropAreaView.m in Sources */ = {isa = PBXBuildFile; fileRef = 8E123456123456789000002C /* DropAreaView.m */; };
-		8E123456123456789000002D /* ActionPanelView.m in Sources */ = {isa = PBXBuildFile; fileRef = 8E123456123456789000002E /* ActionPanelView.m */; };
 		8E1234561234567890000030 /* MainWindowController.m in Sources */ = {isa = PBXBuildFile; fileRef = 8E1234561234567890000031 /* MainWindowController.m */; };
 		8E1234561234567890000034 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 8E1234561234567890000033 /* Assets.xcassets */; };
+		A10000000000000000000001 /* PaperBackgroundView.m in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000002 /* PaperBackgroundView.m */; };
+		A10000000000000000000003 /* StickyCardView.m in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000004 /* StickyCardView.m */; };
+		A10000000000000000000005 /* StatusBarView.m in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000006 /* StatusBarView.m */; };
+		A10000000000000000000007 /* SDKResultListView.m in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000008 /* SDKResultListView.m */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -34,12 +37,18 @@
 		8E1234561234567890000028 /* IPAService.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = IPAService.h; sourceTree = "<group>"; };
 		8E123456123456789000002A /* DropAreaView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = DropAreaView.h; sourceTree = "<group>"; };
 		8E123456123456789000002C /* DropAreaView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = DropAreaView.m; sourceTree = "<group>"; };
-		8E123456123456789000002E /* ActionPanelView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ActionPanelView.m; sourceTree = "<group>"; };
-		8E123456123456789000002F /* ActionPanelView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ActionPanelView.h; sourceTree = "<group>"; };
 		8E1234561234567890000031 /* MainWindowController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MainWindowController.m; sourceTree = "<group>"; };
 		8E1234561234567890000032 /* MainWindowController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MainWindowController.h; sourceTree = "<group>"; };
 		8E1234561234567890000033 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		97DD8E8E1560F4B6F78195DB /* Pods_IPAspeed.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_IPAspeed.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		A10000000000000000000002 /* PaperBackgroundView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PaperBackgroundView.m; sourceTree = "<group>"; };
+		A10000000000000000000009 /* PaperBackgroundView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PaperBackgroundView.h; sourceTree = "<group>"; };
+		A10000000000000000000004 /* StickyCardView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = StickyCardView.m; sourceTree = "<group>"; };
+		A1000000000000000000000A /* StickyCardView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = StickyCardView.h; sourceTree = "<group>"; };
+		A10000000000000000000006 /* StatusBarView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = StatusBarView.m; sourceTree = "<group>"; };
+		A1000000000000000000000B /* StatusBarView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = StatusBarView.h; sourceTree = "<group>"; };
+		A10000000000000000000008 /* SDKResultListView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SDKResultListView.m; sourceTree = "<group>"; };
+		A1000000000000000000000C /* SDKResultListView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SDKResultListView.h; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -132,8 +141,14 @@
 			children = (
 				8E123456123456789000002A /* DropAreaView.h */,
 				8E123456123456789000002C /* DropAreaView.m */,
-				8E123456123456789000002F /* ActionPanelView.h */,
-				8E123456123456789000002E /* ActionPanelView.m */,
+				A10000000000000000000009 /* PaperBackgroundView.h */,
+				A10000000000000000000002 /* PaperBackgroundView.m */,
+				A1000000000000000000000A /* StickyCardView.h */,
+				A10000000000000000000004 /* StickyCardView.m */,
+				A1000000000000000000000B /* StatusBarView.h */,
+				A10000000000000000000006 /* StatusBarView.m */,
+				A1000000000000000000000C /* SDKResultListView.h */,
+				A10000000000000000000008 /* SDKResultListView.m */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -255,7 +270,10 @@
 				8E123456123456789000001A /* IPAModel.m in Sources */,
 				8E1234561234567890000026 /* IPAService.m in Sources */,
 				8E1234561234567890000029 /* DropAreaView.m in Sources */,
-				8E123456123456789000002D /* ActionPanelView.m in Sources */,
+				A10000000000000000000001 /* PaperBackgroundView.m in Sources */,
+				A10000000000000000000003 /* StickyCardView.m in Sources */,
+				A10000000000000000000005 /* StatusBarView.m in Sources */,
+				A10000000000000000000007 /* SDKResultListView.m in Sources */,
 				8E1234561234567890000030 /* MainWindowController.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

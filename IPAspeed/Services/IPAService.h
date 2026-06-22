@@ -8,7 +8,8 @@ typedef NS_ENUM(NSInteger, IPAError) {
     IPAErrorExtractFailed = 1002,
     IPAErrorRepackFailed = 1003,
     IPAErrorNotFoundApp = 1004,
-    IPAErrorPlistParseFailed = 1005
+    IPAErrorPlistParseFailed = 1005,
+    IPAErrorCancelled = 1006
 };
 
 extern NSString *const IPAErrorDomain;
@@ -39,6 +40,14 @@ extern NSString *const IPAErrorDomain;
 - (NSDictionary * _Nullable)parseIPAInfo:(NSURL *)appURL
                                    error:(NSError **)error;
 
+// 预览 IPA 信息（不完整解压，直接读取包内 Info.plist）
+- (NSDictionary * _Nullable)previewIPAInfo:(NSURL *)ipaURL
+                                     error:(NSError **)error;
+
+// 从已解压的 Payload 目录中定位 .app
+- (NSURL * _Nullable)appURLInPayloadDirectory:(NSURL *)payloadURL
+                                        error:(NSError **)error;
+
 // 递归删除所有 embedded.mobileprovision
 // 返回删除的文件路径列表
 - (NSArray<NSString *> *)removeAllEmbeddedProvisions:(NSURL *)appURL
@@ -62,6 +71,10 @@ extern NSString *const IPAErrorDomain;
 // 检查 OMSDK Info.plist 配置
 // 返回检查结果字典，包含每个配置项的检查状态
 - (NSDictionary * _Nullable)checkOMSDKInfoPlist:(NSURL *)appURL error:(NSError **)error;
+
+// 检查 3387 SDK Info.plist 配置
+// 返回检查结果字典，包含每个配置项的检查状态
+- (NSDictionary * _Nullable)check3387SDKInfoPlist:(NSURL *)appURL error:(NSError **)error;
 
 @end
 
