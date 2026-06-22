@@ -23,11 +23,9 @@ IPAspeed 是一个 macOS 上的 IPA 处理工具，用来快速查看、解压�
 
 ## 下载
 
-发布版本会放在 GitHub Releases 中。上传后可以把下载链接放在这里：
+发布版本会放在 GitHub Releases 中：
 
-```text
-https://github.com/你的用户名/IPAspeed/releases/latest
-```
+https://github.com/jmzm123/IPAspeed/releases/latest
 
 ## 安装依赖
 
